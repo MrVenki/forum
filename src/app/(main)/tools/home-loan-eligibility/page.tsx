@@ -1,16 +1,73 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { EligibilityCalculator } from '@/components/tools/EligibilityCalculator'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { TrendingUp } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants/config'
+import { loanFromEmi, inLakhs, salaryLabel } from '@/lib/loanMath'
+
+// Assumptions behind every figure on this page (they match the calculator's defaults)
+const FOIR = 0.5
+const RATE = 8.75
+const SALARIES = [20000, 25000, 30000, 35000, 40000, 45000, 50000, 60000, 70000, 75000, 80000, 90000, 100000, 150000, 200000]
+
+const loanFor = (salary: number, years: number, existingEmi = 0) =>
+  loanFromEmi(Math.max(0, salary * FOIR - existingEmi), RATE, years * 12)
+
+const rows = SALARIES.map(salary => ({
+  salary,
+  maxEmi: salary * FOIR,
+  loan20: loanFor(salary, 20),
+  loan30: loanFor(salary, 30),
+}))
+
+const oneLakh20 = loanFor(100000, 20)
+const carLoanCut = loanFor(80000, 20) - loanFor(80000, 20, 20000)
+
+const FAQS: { q: string; a: string }[] = [
+  {
+    q: 'How much home loan can I get on my salary?',
+    a: `Banks let all your EMIs together take up to about 40–50% of gross monthly income (FOIR). At 50% FOIR, ${RATE}% interest and no other EMIs, every ₹10,000 of monthly salary supports roughly ${inLakhs(loanFor(10000, 20))} over 20 years or ${inLakhs(loanFor(10000, 30))} over 30 years. The salary table above gives the figure for common salaries.`,
+  },
+  {
+    q: 'How much home loan can I get on a ₹1 lakh salary?',
+    a: `With a ₹1 lakh gross monthly salary and no existing EMIs, the maximum EMI at 50% FOIR is ₹50,000. At ${RATE}% for 20 years that supports a loan of about ${inLakhs(oneLakh20)}; over 30 years, about ${inLakhs(loanFor(100000, 30))}. Banks with a 40–45% FOIR limit will offer less.`,
+  },
+  {
+    q: 'What is FOIR in home loan eligibility?',
+    a: 'FOIR (Fixed Obligation to Income Ratio) is the share of gross monthly income that can go to all EMIs combined, existing loans included. Most Indian banks cap it at 40–50%. Example: on ₹80,000 income with ₹15,000 of existing EMIs, a 50% FOIR leaves ₹40,000 − ₹15,000 = ₹25,000 a month for the home loan EMI.',
+  },
+  {
+    q: 'Does an existing car loan or personal loan reduce home loan eligibility?',
+    a: `Yes. Every existing EMI comes out of the same FOIR limit. On ₹80,000 income, a ₹20,000 car loan EMI halves the room for a home loan EMI (₹40,000 to ₹20,000), which cuts the eligible loan by about ${inLakhs(carLoanCut)} at ${RATE}% over 20 years. Closing small loans before applying raises eligibility.`,
+  },
+  {
+    q: 'Does a co-applicant increase home loan eligibility?',
+    a: `Yes. Banks add the incomes of co-applicants (usually a spouse or parent) and apply FOIR to the total. Two earners at ₹60,000 and ₹40,000 are assessed like a single ₹1 lakh income: about ${inLakhs(oneLakh20)} over 20 years if neither has other EMIs.`,
+  },
+  {
+    q: 'Is there a minimum salary for a home loan?',
+    a: 'There is no single RBI-mandated minimum; each bank sets its own income floor and it varies by city and product. In practice the deciding test is whether the EMI fits inside the FOIR limit, along with your credit score and job stability. Check the specific lender’s criteria before applying.',
+  },
+  {
+    q: 'What CIBIL score is needed for a home loan in India?',
+    a: 'Most lenders look for a score of at least 650–700 to approve a home loan, and the lowest advertised rates usually go to scores of 750 and above. A lower score can mean rejection, a smaller loan or a higher rate.',
+  },
+  {
+    q: 'How do I increase my home loan eligibility?',
+    a: 'Close or prepay existing loans, add an earning co-applicant, choose a longer tenure (a 30-year loan has a lower EMI than a 20-year loan of the same size), keep your credit score above 750, and declare all regular income such as rent.',
+  },
+]
+
+const year = new Date().getFullYear()
 
 export const metadata: Metadata = {
-  title: `Home Loan Eligibility Calculator India ${new Date().getFullYear()}`,
-  description: 'Find out how much home loan you qualify for based on your salary and existing EMIs. Compares SBI, HDFC, ICICI, Axis and 4 more banks using FOIR norms.',
+  title: `Home Loan Eligibility Calculator by Salary (${year})`,
+  description: `How much home loan can you get on your salary? Salary-wise table from ₹20,000 to ₹2 lakh a month, plus a calculator comparing SBI, HDFC, ICICI, Axis and more on FOIR rules.`,
   alternates: { canonical: `${SITE_CONFIG.url}/tools/home-loan-eligibility` },
   openGraph: {
-    title: 'Home Loan Eligibility Calculator — How Much Loan Can I Get?',
-    description: 'Instant eligibility estimate for SBI, HDFC, ICICI, Axis Bank and more. Based on FOIR norms and your salary.',
+    title: 'Home Loan Eligibility Calculator — How Much Loan Can I Get on My Salary?',
+    description: 'Salary-wise home loan eligibility table and an instant calculator for SBI, HDFC, ICICI, Axis Bank and more, based on FOIR norms.',
     url: `${SITE_CONFIG.url}/tools/home-loan-eligibility`,
   },
 }
@@ -18,33 +75,11 @@ export const metadata: Metadata = {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: 'How much home loan can I get on a ₹1 lakh salary?',
-      acceptedAnswer: { '@type': 'Answer', text: 'On a ₹1 lakh (₹100,000) gross monthly salary with no existing EMIs, you can typically get a home loan of ₹55–65 lakh at 8.75% interest for 20 years, depending on the bank. SBI and HDFC allow up to 50% FOIR (Fixed Obligation to Income Ratio), meaning your max EMI is ₹50,000/month. At current rates, that translates to approximately ₹58–62 lakh in loan eligibility.' },
-    },
-    {
-      '@type': 'Question',
-      name: 'What is FOIR in home loan eligibility?',
-      acceptedAnswer: { '@type': 'Answer', text: 'FOIR stands for Fixed Obligation to Income Ratio. It is the percentage of your gross monthly income that can go towards all EMI payments combined (existing EMIs + new home loan EMI). Most Indian banks allow a maximum FOIR of 40–50%. If your income is ₹80,000 and existing EMIs are ₹15,000, your available FOIR for a home loan is ₹25,000–₹25,000/month (at 50% FOIR).' },
-    },
-    {
-      '@type': 'Question',
-      name: 'Which bank gives the highest home loan in India?',
-      acceptedAnswer: { '@type': 'Answer', text: 'SBI, HDFC Bank, and Kotak Mahindra Bank typically offer the highest loan amounts due to their 50% FOIR policy. LIC Housing Finance is more conservative at 45% FOIR. The actual loan amount also depends on your CIBIL score — a score above 750 typically gets better rates and higher eligibility.' },
-    },
-    {
-      '@type': 'Question',
-      name: 'Does existing car loan or personal loan affect home loan eligibility?',
-      acceptedAnswer: { '@type': 'Answer', text: 'Yes, significantly. Any existing EMI (car loan, personal loan, credit card EMI) reduces your available FOIR and therefore your home loan eligibility. If you have a ₹20,000 car loan EMI and your income is ₹80,000, your maximum home loan EMI is reduced to ₹20,000 (at 50% FOIR), cutting your eligible loan amount by nearly half. Closing existing loans before applying for a home loan substantially increases eligibility.' },
-    },
-    {
-      '@type': 'Question',
-      name: 'What CIBIL score is required for a home loan in India?',
-      acceptedAnswer: { '@type': 'Answer', text: 'Most banks require a minimum CIBIL score of 650–700 to approve a home loan. However, the best interest rates (lowest) are offered to borrowers with scores of 750 and above. A score below 650 typically leads to rejection or very high interest rates. Check your CIBIL score before applying.' },
-    },
-  ],
+  mainEntity: FAQS.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
 }
 
 export default function EligibilityPage() {
@@ -61,40 +96,69 @@ export default function EligibilityPage() {
             <h1 className="font-heading text-3xl font-bold text-navy-500">Home Loan Eligibility Calculator</h1>
           </div>
           <p className="text-neutral-600">
-            Find out how much home loan you qualify for — based on your salary, existing EMIs, and bank-specific FOIR norms. Compare SBI, HDFC, ICICI, Axis and more.
+            Find out how much home loan you can get on your salary — based on your income, existing EMIs and each bank&apos;s FOIR rules. Compare SBI, HDFC, ICICI, Axis and more, or jump to the{' '}
+            <a href="#by-salary" className="text-saffron-600 underline">salary-wise eligibility table</a>.
           </p>
         </div>
 
         <EligibilityCalculator />
 
         <div className="mt-10 space-y-6 prose prose-sm max-w-none text-neutral-700">
+          <h2 id="by-salary" className="font-heading font-bold text-xl text-navy-500 scroll-mt-24">
+            How much home loan can I get on my salary?
+          </h2>
+          <p>
+            Estimated maximum home loan by gross monthly salary, assuming no other EMIs, a 50% FOIR limit and {RATE}% interest. Your actual offer depends on the bank, your credit score, age and the property&apos;s value (banks usually lend up to 75–90% of it).
+          </p>
+          <div className="not-prose overflow-x-auto rounded-xl border border-neutral-200">
+            <table className="w-full text-sm">
+              <thead className="bg-neutral-50 text-left text-navy-500">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Monthly salary</th>
+                  <th className="px-4 py-3 font-semibold">Max EMI (50%)</th>
+                  <th className="px-4 py-3 font-semibold">Loan · 20 years</th>
+                  <th className="px-4 py-3 font-semibold">Loan · 30 years</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(r => (
+                  <tr key={r.salary} className="border-t border-neutral-100">
+                    <td className="px-4 py-2.5 font-medium text-navy-500">{salaryLabel(r.salary)}</td>
+                    <td className="px-4 py-2.5">₹{r.maxEmi.toLocaleString('en-IN')}</td>
+                    <td className="px-4 py-2.5">{inLakhs(r.loan20)}</td>
+                    <td className="px-4 py-2.5">{inLakhs(r.loan30)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-neutral-500">
+            Figures are calculated with the standard EMI formula and rounded. If you already pay EMIs, subtract them from the maximum EMI first, or use the calculator above.
+          </p>
+
           <h2 className="font-heading font-bold text-xl text-navy-500">How is home loan eligibility calculated?</h2>
           <p>
-            Indian banks use a metric called FOIR (Fixed Obligation to Income Ratio) to determine how much of your monthly income can go toward EMIs. Most banks cap this at 40–50% of gross monthly income across all obligations. The formula is:
+            Indian banks use FOIR (Fixed Obligation to Income Ratio) to decide how much of your monthly income can go toward EMIs. Most cap it at 40–50% of gross monthly income across all loans. The formula is:
           </p>
           <p className="bg-neutral-50 border border-neutral-200 rounded-xl p-4 font-mono text-sm">
-            Max Home Loan EMI = (Gross Income × FOIR%) − Existing EMIs
+            Max Home Loan EMI = (Gross Monthly Income × FOIR%) − Existing EMIs
           </p>
           <p>
-            The eligible loan amount is then calculated from this maximum allowable EMI using the standard EMI formula for your chosen tenure and interest rate.
+            The eligible loan amount is the loan whose EMI equals that maximum, for your tenure and interest rate. Banks then check it against the property value (loan-to-value limit) and lend the lower of the two. To see the EMI for a loan you already have in mind, use the{' '}
+            <Link href="/tools/emi-calculator" className="text-saffron-600 underline">EMI calculator</Link>.
           </p>
 
           <h2 className="font-heading font-bold text-xl text-navy-500">How to increase your home loan eligibility</h2>
           <ul className="space-y-2">
-            <li><strong>Close existing loans:</strong> Paying off a car loan or personal loan before applying frees up FOIR capacity significantly.</li>
-            <li><strong>Add a co-applicant:</strong> A working spouse or parent as co-applicant combines income, boosting eligibility by 30–100%.</li>
-            <li><strong>Improve your CIBIL score:</strong> A score above 750 gets you better rates and sometimes higher eligibility. Pay all EMIs on time for 6+ months.</li>
-            <li><strong>Choose a longer tenure:</strong> A 30-year loan has a lower EMI than a 20-year loan for the same amount, allowing a higher loan at the same FOIR.</li>
-            <li><strong>Show all income sources:</strong> Rental income, freelance income, and interest income count toward gross income at many banks.</li>
+            <li><strong>Close existing loans:</strong> paying off a car or personal loan before applying frees up FOIR room.</li>
+            <li><strong>Add a co-applicant:</strong> a working spouse or parent&apos;s income is added to yours before FOIR is applied.</li>
+            <li><strong>Improve your CIBIL score:</strong> 750+ gets better rates; pay every EMI and card bill on time for 6+ months.</li>
+            <li><strong>Choose a longer tenure:</strong> a 30-year loan has a lower EMI than a 20-year loan, so the same EMI supports a larger loan.</li>
+            <li><strong>Show all income:</strong> regular rental or interest income counts toward gross income at many banks.</li>
           </ul>
 
           <h2 className="font-heading font-bold text-xl text-navy-500">Frequently Asked Questions</h2>
-          {[
-            { q: 'How much home loan can I get on a ₹1 lakh salary?', a: 'With ₹1L monthly income, no existing EMIs, and at 8.75% for 20 years: approximately ₹58–62 lakh, depending on the bank\'s FOIR policy (40–50%).' },
-            { q: 'What is FOIR and how does it affect eligibility?', a: 'FOIR (Fixed Obligation to Income Ratio) is the max % of income banks allow for all EMIs combined. Most banks cap this at 50%. If you already spend 20% on a car loan, only 30% remains for your home loan EMI.' },
-            { q: 'Does existing car loan affect home loan eligibility?', a: 'Yes — significantly. A ₹20K car EMI on ₹80K income reduces your home loan eligibility by roughly ₹18–22 lakh. Consider closing it before applying.' },
-            { q: 'What CIBIL score do I need for a home loan?', a: 'Minimum 700 for approval at most banks. 750+ gets the best rates (0.25–0.5% lower). Check your score at CIBIL.com or Experian before applying.' },
-          ].map(({ q, a }) => (
+          {FAQS.map(({ q, a }) => (
             <div key={q} className="rounded-xl border border-neutral-100 bg-neutral-50 p-5">
               <h3 className="font-semibold text-navy-500 mb-2">{q}</h3>
               <p className="text-sm text-neutral-600 leading-relaxed">{a}</p>
