@@ -27,6 +27,9 @@ async function getCityCounts() {
 export default async function CitiesPage() {
   const citiesData = await getCityCounts()
   const countMap = Object.fromEntries(citiesData.map((c) => [c.slug, c._count.topics]))
+  const towns = citiesData
+    .filter((c) => c.tier === 'OTHER' && c._count.topics > 0)
+    .sort((a, b) => b._count.topics - a._count.topics || a.name.localeCompare(b.name))
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -144,6 +147,26 @@ export default async function CitiesPage() {
             })}
           </div>
         </section>
+        {/* Towns added by members when they first post there */}
+        {towns.length > 0 && (
+          <section>
+            <h2 className="font-heading text-xl font-bold text-navy-500 mb-4 flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-neutral-400" />
+              More Cities &amp; Towns
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {towns.map((t) => (
+                <Link
+                  key={t.slug}
+                  href={`/${t.slug}`}
+                  className="rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-sm text-navy-500 hover:border-saffron-400 hover:text-saffron-600 transition-colors"
+                >
+                  {t.name} <span className="text-xs text-neutral-400">· {t.state} · {t._count.topics}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </>
   )

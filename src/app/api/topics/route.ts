@@ -11,6 +11,7 @@ import { pingIndexNow } from '@/lib/indexnow'
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { sameProjectKey, developerNameKeys } from '@/lib/duplicateTopics'
+import { resolveCityChoice, UnknownPlaceError } from '@/lib/places'
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
@@ -139,6 +140,17 @@ export async function POST(req: NextRequest) {
       // Always use the canonical name from DB so it cannot be spoofed
       d.developerName = dev.name
     }
+
+    // The picker sends a city id, or "gn:<id>" for a town that has no page yet (created here)
+    let chosen: Awaited<ReturnType<typeof resolveCityChoice>>
+    try {
+      chosen = await resolveCityChoice(d.cityId)
+    } catch (err) {
+      if (err instanceof UnknownPlaceError) return NextResponse.json({ error: err.message }, { status: 400 })
+      throw err
+    }
+    if (!chosen) return NextResponse.json({ error: 'Please choose your city or town again.' }, { status: 400 })
+    d.cityId = chosen.id
 
     // One page per project per city: a second listing splits its reviews and Google treats it as a duplicate
     const city = await prisma.city.findUnique({ where: { id: d.cityId }, select: { slug: true, name: true } })

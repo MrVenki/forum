@@ -15,6 +15,7 @@ import { getLatestPosts } from '@/lib/community'
 import { PostRow } from '@/components/community/PostBits'
 import type { TopicWithRelations } from '@/types'
 import { getCityAreas } from '@/lib/areaPrices'
+import { TOWN_INDEX_MIN_TOPICS } from '@/lib/places'
 
 export const revalidate = 3600
 
@@ -31,8 +32,13 @@ interface Props {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params
-  const city = await prisma.city.findUnique({ where: { slug: params.citySlug, isActive: true } })
+  const city = await prisma.city.findUnique({
+    where: { slug: params.citySlug, isActive: true },
+    include: { _count: { select: { topics: { where: { isPublished: true } } } } },
+  })
   if (!city) return {}
+  // A town page made by a member's first post stays out of Google until it has a few listings
+  const thinTown = city.tier === 'OTHER' && city._count.topics < TOWN_INDEX_MIN_TOPICS
 
   // Page 2+ lists different topics, so each page is its own canonical (Google advises against
   // pointing every page of a series at page 1). Sort and type filters only reorder the same
@@ -48,6 +54,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical },
+    ...(thinTown ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title,
       description,
@@ -145,9 +152,11 @@ export default async function CityPage(props: Props) {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <MapPin className="h-5 w-5 text-saffron-400" />
-                <Badge variant={city.tier === 'METRO' ? 'metro' : city.tier === 'TIER2' ? 'tier2' : 'tier1'} className="text-xs">
-                  {city.tier === 'METRO' ? 'Metro City' : city.tier === 'TIER2' ? 'Tier 2 City' : 'Tier 1 City'}
-                </Badge>
+                {city.tier !== 'OTHER' && (
+                  <Badge variant={city.tier === 'METRO' ? 'metro' : city.tier === 'TIER2' ? 'tier2' : 'tier1'} className="text-xs">
+                    {city.tier === 'METRO' ? 'Metro City' : city.tier === 'TIER2' ? 'Tier 2 City' : 'Tier 1 City'}
+                  </Badge>
+                )}
               </div>
               <h1 className="font-heading text-3xl sm:text-4xl font-bold">{city.name} Property Forum</h1>
               <p className="mt-1 text-navy-200 text-sm">{city.state} · {city._count.topics} discussions</p>

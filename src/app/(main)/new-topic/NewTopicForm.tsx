@@ -15,19 +15,22 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ImageUploader } from '@/components/shared/ImageUploader'
 import { DeveloperPicker, type DeveloperValue } from '@/components/shared/DeveloperPicker'
+import { CityPicker, type PlaceOption } from '@/components/shared/CityPicker'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { TurnstileWidget } from '@/components/shared/TurnstileWidget'
 import { toast } from '@/hooks/use-toast'
 import { PlusCircle, AlertCircle, CheckCircle } from 'lucide-react'
 
-interface City { id: string; name: string; slug: string; tier: string }
 interface Developer { id: string; name: string; slug: string }
 interface UploadedImage { url: string; publicId: string }
+
+// An empty optional price must be null: valueAsNumber gave NaN, which failed validation without any message
+const emptyToNull = (v: unknown) => (v === '' || v === null || v === undefined ? null : Number(v))
 
 export default function NewTopicForm() {
   const router = useRouter()
   const { data: session, status } = useSession()
-  const [cities, setCities] = useState<City[]>([])
+  const [place, setPlace] = useState<PlaceOption | null>(null)
   const [developers, setDevelopers] = useState<Developer[]>([])
   const [images, setImages] = useState<UploadedImage[]>([])
   const [developer, setDeveloper] = useState<DeveloperValue | null>(null)
@@ -38,11 +41,10 @@ export default function NewTopicForm() {
   const [cfToken, setCfToken] = useState('')
 
   useEffect(() => {
-    fetch('/api/cities').then((r) => r.json()).then(setCities).catch(() => {})
     fetch('/api/developers').then((r) => r.json()).then(setDevelopers).catch(() => {})
   }, [])
 
-  const { register, handleSubmit, control, watch, formState: { errors } } = useForm<CreateTopicInput>({
+  const { register, handleSubmit, control, watch, setValue, getValues, formState: { errors } } = useForm<CreateTopicInput>({
     resolver: zodResolver(createTopicSchema),
   })
 
@@ -50,10 +52,11 @@ export default function NewTopicForm() {
 
   // Duplicate check on blur
   const checkDuplicate = async () => {
-    if (!selectedCityId || !propertyName || propertyName.length < 3) return
+    // A town chosen for the first time has no listings yet, so there is nothing to clash with
+    if (!selectedCityId || !place?.slug || !propertyName || propertyName.length < 3) return
     setCheckingDuplicate(true)
     try {
-      const city = cities.find((c) => c.id === selectedCityId)
+      const city = { slug: place.slug, name: place.underCity ?? place.name }
       const res = await fetch(`/api/topics?city=${city?.slug}&check=true&name=${encodeURIComponent(propertyName)}`)
       const data = await res.json()
       if (data.topics?.length > 0) {
@@ -127,31 +130,17 @@ export default function NewTopicForm() {
               <h2 className="font-heading font-bold text-navy-500">Location & Property</h2>
 
               <div className="space-y-1.5">
-                <Label htmlFor="cityId">City *</Label>
-                <Controller
-                  name="cityId"
-                  control={control}
-                  render={({ field }) => (
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select city…" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="__metro" disabled>── Metro Cities ──</SelectItem>
-                        {cities.filter((c) => c.tier === 'METRO').map((c) => (
-                          <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                        ))}
-                        <SelectItem value="__tier1" disabled>── Tier 1 Cities ──</SelectItem>
-                        {cities.filter((c) => c.tier === 'TIER1').map((c) => (
-                          <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                        ))}
-                        <SelectItem value="__tier2" disabled>── Tier 2 Cities ──</SelectItem>
-                        {cities.filter((c) => c.tier === 'TIER2').map((c) => (
-                          <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
+                <Label htmlFor="cityId">City / Town *</Label>
+                <CityPicker
+                  id="cityId"
+                  value={place}
+                  error={errors.cityId?.message}
+                  onChange={(p) => {
+                    setPlace(p)
+                    setValue('cityId', p?.value ?? '', { shouldValidate: !!p })
+                    // A suburb is filed under its main city, so keep the area in the address
+                    if (p?.locality && !getValues('address')) setValue('address', p.locality)
+                  }}
                 />
                 {errors.cityId && <p className="text-xs text-red-600">{errors.cityId.message}</p>}
               </div>
@@ -231,11 +220,11 @@ export default function NewTopicForm() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="priceMin">Min Price (₹) (optional)</Label>
-                  <Input id="priceMin" type="number" placeholder="e.g. 5000000" {...register('priceMin', { valueAsNumber: true })} />
+                  <Input id="priceMin" type="number" placeholder="e.g. 5000000" {...register('priceMin', { setValueAs: emptyToNull })} />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="priceMax">Max Price (₹) (optional)</Label>
-                  <Input id="priceMax" type="number" placeholder="e.g. 15000000" {...register('priceMax', { valueAsNumber: true })} />
+                  <Input id="priceMax" type="number" placeholder="e.g. 15000000" {...register('priceMax', { setValueAs: emptyToNull })} />
                 </div>
               </div>
             </div>

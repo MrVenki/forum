@@ -13,6 +13,7 @@ enum CityTier {
   METRO
   TIER1
   TIER2
+  OTHER // a town added when someone first posts there (src/lib/places)
 }
 
 enum PropertyType {

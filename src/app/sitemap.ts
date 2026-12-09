@@ -6,6 +6,7 @@ import { getCityAreas } from '@/lib/areaPrices'
 import { getComparePairs } from '@/lib/compare'
 import { INDEX_MIN_REPLIES } from '@/lib/community'
 import { getDuplicateMap } from '@/lib/duplicateTopics'
+import { TOWN_INDEX_MIN_TOPICS } from '@/lib/places'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 3600
@@ -57,6 +58,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'daily' as const,
       priority: 0.8,
     }))
+
+    // Town pages members created by posting there: listed once they have enough listings to be indexed
+    const towns = await prisma.city.findMany({
+      where: { tier: 'OTHER', isActive: true },
+      select: { slug: true, _count: { select: { topics: { where: { isPublished: true } } } } },
+    })
+    for (const t of towns) {
+      if (t._count.topics >= TOWN_INDEX_MIN_TOPICS) cityPages.push({ url: `${baseUrl}/${t.slug}`, changeFrequency: 'daily' as const, priority: 0.7 })
+    }
 
     // A city page changes when one of its topics does; the home page when any topic does.
     const latestByCity = new Map<string, Date>()

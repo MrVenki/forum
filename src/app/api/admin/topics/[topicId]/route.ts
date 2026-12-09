@@ -4,6 +4,7 @@ import { ConstructionStatus, PropertyType } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { cloudinary } from '@/lib/cloudinary'
 import { cleanText, getAdmin, logEdits } from '@/lib/adminEdit'
+import { resolveCityChoice, UnknownPlaceError } from '@/lib/places'
 
 const PROPERTY_TYPES = Object.values(PropertyType) as string[]
 const STATUSES = Object.values(ConstructionStatus) as string[]
@@ -133,8 +134,16 @@ export async function PATCH(
   // Move to another city. The page address changes, so the old one redirects.
   let newCity: { id: string; slug: string; name: string } | null = null
   if (typeof body.cityId === 'string' && body.cityId !== topic.cityId) {
-    newCity = await prisma.city.findUnique({ where: { id: body.cityId }, select: { id: true, slug: true, name: true } })
+    // A city id, or "gn:<id>" for a town without a page yet (created here, as when a user posts there)
+    try {
+      newCity = await resolveCityChoice(body.cityId)
+    } catch (err) {
+      return bad(err instanceof UnknownPlaceError ? err.message : 'Could not add that town')
+    }
     if (!newCity) return bad('City not found')
+  }
+  if (newCity && newCity.id === topic.cityId) newCity = null
+  if (newCity) {
     const clash = await prisma.topic.findFirst({ where: { cityId: newCity.id, slug: topic.slug }, select: { id: true } })
     if (clash) return bad(`${newCity.name} already has a listing at /${newCity.slug}/${topic.slug}. Rename or merge that one first.`)
     data.cityId = newCity.id
@@ -184,5 +193,5 @@ export async function PATCH(
   revalidatePath('/')
   if ('priceMin' in data) revalidatePath(`/${citySlug}/prices`, 'layout')
 
-  return NextResponse.json({ success: true, url: `/${citySlug}/${topic.slug}` })
+  return NextResponse.json({ success: true, url: `/${citySlug}/${topic.slug}`, city: newCity ?? undefined })
 }

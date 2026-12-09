@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { ExternalLink, X, Trash2, Check } from 'lucide-react'
 import { PROPERTY_TYPES } from '@/lib/constants/config'
+import { CityPicker, type PlaceOption } from '@/components/shared/CityPicker'
 
 export interface EditableTopic {
   id: string
@@ -44,10 +45,11 @@ const labelCls = 'block text-sm font-semibold text-neutral-700 mb-1'
 
 /** Full edit form for a listing. Sends only the fields that changed. */
 export function TopicEditModal({
-  topic, cities, developers, onClose, onSaved,
+  topic, developers, onClose, onSaved,
 }: {
   topic: EditableTopic
-  cities: CityOption[]
+  /** No longer used: the city picker searches every city and town */
+  cities?: CityOption[]
   developers: DeveloperOption[]
   onClose: () => void
   onSaved: (t: EditableTopic) => void
@@ -58,7 +60,6 @@ export function TopicEditModal({
     description: topic.description,
     address: topic.address ?? '',
     propertyType: topic.propertyType,
-    cityId: topic.city.id,
     priceMin: toLakh(topic.priceMin),
     priceMax: toLakh(topic.priceMax),
     developerSlug: topic.developerSlug ?? '',
@@ -73,8 +74,10 @@ export function TopicEditModal({
   const [error, setError] = useState('')
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }))
 
-  const newCity = cities.find((c) => c.id === f.cityId)
-  const cityChanged = f.cityId !== topic.city.id
+  // Any Indian city or town; a town without a page yet gets one when the move is saved
+  const [place, setPlace] = useState<PlaceOption | null>(null)
+  const cityChanged = !!place && place.value !== topic.city.id
+  const newCity = cityChanged && place ? { name: place.underCity ?? place.name, slug: place.slug } : null
 
   function changes(): Record<string, unknown> | string {
     const body: Record<string, unknown> = {}
@@ -83,7 +86,7 @@ export function TopicEditModal({
     if (f.description.trim() !== topic.description) body.description = f.description
     if (f.address.trim() !== (topic.address ?? '')) body.address = f.address
     if (f.propertyType !== topic.propertyType) body.propertyType = f.propertyType
-    if (cityChanged) body.cityId = f.cityId
+    if (cityChanged && place) body.cityId = place.value
     if (f.priceMin !== toLakh(topic.priceMin) || f.priceMax !== toLakh(topic.priceMax)) {
       const min = f.priceMin.trim() === '' ? null : Number(f.priceMin) * LAKH
       const max = f.priceMax.trim() === '' ? null : Number(f.priceMax) * LAKH
@@ -108,7 +111,7 @@ export function TopicEditModal({
     const body = changes()
     if (typeof body === 'string') return setError(body)
     if (Object.keys(body).length === 0) return onClose()
-    if (cityChanged && !window.confirm(`Move this listing to ${newCity?.name}? Its address changes to /${newCity?.slug}/${topic.slug}. The old address will redirect there.`)) return
+    if (cityChanged && !window.confirm(`Move this listing to ${newCity?.name}? Its address changes to /${newCity?.slug ?? '(new town page)'}/${topic.slug}. The old address will redirect there.`)) return
     setSaving(true)
     setError('')
     try {
@@ -127,7 +130,7 @@ export function TopicEditModal({
         description: f.description.trim(),
         address: f.address.trim() || null,
         propertyType: f.propertyType,
-        city: newCity ?? topic.city,
+        city: data.city ?? topic.city,
         priceMin: f.priceMin.trim() === '' ? null : Math.round(Number(f.priceMin) * LAKH),
         priceMax: f.priceMax.trim() === '' ? null : Math.round(Number(f.priceMax) * LAKH),
         developerSlug: f.developerSlug || null,
@@ -185,10 +188,14 @@ export function TopicEditModal({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className={labelCls}>City</label>
-              <select className={input} value={f.cityId} onChange={(e) => set('cityId', e.target.value)}>
-                {cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
+              <label className={labelCls}>City / town</label>
+              <CityPicker
+                value={place ?? { value: topic.city.id, name: topic.city.name, state: '', slug: topic.city.slug }}
+                onChange={(p) => {
+                  setPlace(p)
+                  if (p?.locality && !f.address.trim()) set('address', p.locality)
+                }}
+              />
             </div>
             <div>
               <label className={labelCls}>Address / locality</label>
@@ -197,7 +204,7 @@ export function TopicEditModal({
           </div>
           {cityChanged && (
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-              Moving to {newCity?.name}: the page moves to <b>/{newCity?.slug}/{topic.slug}</b>. Visitors and Google following the old link are sent there automatically.
+              Moving to {newCity?.name}: the page moves to <b>/{newCity?.slug ?? 'new-town-page'}/{topic.slug}</b>. Visitors and Google following the old link are sent there automatically.
             </p>
           )}
 
