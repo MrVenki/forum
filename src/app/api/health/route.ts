@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { communityTablesExist, reviewRepliesTableExists } from '@/lib/ensureSchema'
+import { communityTablesExist, newsTableExists, reviewRepliesTableExists } from '@/lib/ensureSchema'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,5 +17,11 @@ export async function GET() {
   } catch {
     community = null
   }
-  return NextResponse.json({ ok: true, reviewReplies, community }, { headers: { 'Cache-Control': 'no-store' } })
+  let news: boolean | null = null
+  try {
+    news = await newsTableExists()
+  } catch {
+    news = null
+  }
+  return NextResponse.json({ ok: true, reviewReplies, community, news }, { headers: { 'Cache-Control': 'no-store' } })
 }

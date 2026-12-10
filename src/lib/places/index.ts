@@ -164,7 +164,7 @@ export async function searchPlaces(query: string, limit = 12): Promise<PlaceOpti
 // Top-level paths a city slug must never take
 const RESERVED = new Set([
   'about', 'admin', 'api', 'cities', 'community', 'contact', 'developer', 'developers', 'disclaimer',
-  'login', 'new-topic', 'privacy-policy', 'profile', 'register', 'review', 'search', 'terms-of-use',
+  'login', 'news', 'new-topic', 'privacy-policy', 'profile', 'register', 'review', 'search', 'terms-of-use',
   'tools', 'verify-email', 'sitemap', 'robots', 'icons', 'og-default', 'logo-icon',
 ])
 

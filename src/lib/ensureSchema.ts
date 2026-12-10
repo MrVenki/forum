@@ -183,6 +183,48 @@ export async function ensureAdminEditSchema(): Promise<void> {
   console.log('[ensureSchema] created admin edit tables')
 }
 
+/**
+ * Real estate news (Dec 2026): articles written by admins. Every statement can run again safely.
+ */
+const NEWS_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS "public"."news_articles" (
+    "id" TEXT NOT NULL,
+    "slug" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "summary" TEXT NOT NULL,
+    "body" TEXT NOT NULL,
+    "category" TEXT NOT NULL,
+    "cityId" TEXT,
+    "imageUrl" TEXT,
+    "imageAlt" TEXT,
+    "sources" TEXT,
+    "authorId" TEXT NOT NULL,
+    "authorName" TEXT NOT NULL,
+    "isPublished" BOOLEAN NOT NULL DEFAULT false,
+    "publishedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "news_articles_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "news_articles_slug_key" ON "public"."news_articles"("slug")`,
+  `CREATE INDEX IF NOT EXISTS "news_articles_isPublished_publishedAt_idx" ON "public"."news_articles"("isPublished", "publishedAt" DESC)`,
+  fk('news_articles', 'news_articles_cityId_fkey', 'cityId', 'cities', 'SET NULL'),
+  fk('news_articles', 'news_articles_authorId_fkey', 'authorId', 'users', 'RESTRICT'),
+  `ALTER TABLE "public"."news_articles" ENABLE ROW LEVEL SECURITY`,
+]
+
+/** Creates the news table if it is missing. Safe to run on every start. */
+export async function ensureNewsSchema(): Promise<void> {
+  if (await newsTableExists()) return
+  for (const sql of NEWS_STATEMENTS) await prisma.$executeRawUnsafe(sql)
+  console.log('[ensureSchema] created news table')
+}
+
+export async function newsTableExists(): Promise<boolean> {
+  const rows = await prisma.$queryRaw<{ exists: boolean }[]>`SELECT to_regclass('public.news_articles') IS NOT NULL AS "exists"`
+  return rows[0]?.exists === true
+}
+
 /** Adds the TIER2 (Nov 2026) and OTHER (Dec 2026, towns) city tiers. Idempotent; ADD VALUE must run outside a transaction. */
 export async function ensureCityTiers(): Promise<void> {
   await prisma.$executeRawUnsafe(`ALTER TYPE "public"."CityTier" ADD VALUE IF NOT EXISTS 'TIER2'`)

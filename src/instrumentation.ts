@@ -23,6 +23,13 @@ export async function register() {
     console.error('[ensureSchema] admin edit tables failed:', err)
   }
   try {
+    const { ensureNewsSchema } = await import('@/lib/ensureSchema')
+    await ensureNewsSchema()
+  } catch (err) {
+    // Never block start-up; the news pages show an empty list until this succeeds
+    console.error('[ensureSchema] news table failed:', err)
+  }
+  try {
     const { ensureCityTiers } = await import('@/lib/ensureSchema')
     await ensureCityTiers()
     const { seedTier2Cities } = await import('@/lib/tier2Seed')

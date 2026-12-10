@@ -136,5 +136,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Community tables not created yet — skip
   }
 
-  return [...staticPages, ...cityPages, ...pricePages, ...comparePages, ...developerPages, ...topicPages, ...communityPages]
+  // Real estate news: every published article (the last two days are also in /news-sitemap.xml)
+  let newsPages: MetadataRoute.Sitemap = []
+  try {
+    const rows = await prisma.newsArticle.findMany({
+      where: { isPublished: true, publishedAt: { not: null, lte: new Date() } },
+      orderBy: { publishedAt: 'desc' },
+      take: 5000,
+      select: { slug: true, updatedAt: true },
+    })
+    newsPages = rows.map((r) => ({ url: `${baseUrl}/news/${r.slug}`, lastModified: r.updatedAt, changeFrequency: 'weekly' as const, priority: 0.7 }))
+    if (rows[0]) newsPages.unshift({ url: `${baseUrl}/news`, lastModified: rows[0].updatedAt, changeFrequency: 'daily' as const, priority: 0.8 })
+  } catch {
+    // News table not created yet — skip
+  }
+
+  return [...staticPages, ...cityPages, ...pricePages, ...comparePages, ...developerPages, ...topicPages, ...communityPages, ...newsPages]
 }

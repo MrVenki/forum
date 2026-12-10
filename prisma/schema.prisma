@@ -145,6 +145,7 @@ model User {
   questions        Question[]
   answers          Answer[]
   communityPosts   CommunityPost[]
+  newsArticles     NewsArticle[]
   communityReplies CommunityReply[]
   communityFollows CommunityFollow[]
 
@@ -163,6 +164,7 @@ model City {
   topics         Topic[]
   questions      Question[]
   communityPosts CommunityPost[]
+  newsArticles   NewsArticle[]
 
   @@map("cities")
 }
@@ -646,4 +648,30 @@ model TopicRedirect {
 
   @@unique([cityId, slug])
   @@map("topic_redirects")
+}
+
+/// Real estate news articles written by the site's editors (Dec 2026). Table created by src/lib/ensureSchema.ts.
+model NewsArticle {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  summary     String
+  body        String    @db.Text
+  category    String
+  cityId      String?
+  imageUrl    String?
+  imageAlt    String?
+  sources     String?   @db.Text
+  authorId    String
+  authorName  String
+  isPublished Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  city   City? @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  author User  @relation(fields: [authorId], references: [id])
+
+  @@index([isPublished, publishedAt(sort: Desc)])
+  @@map("news_articles")
 }

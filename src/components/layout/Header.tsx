@@ -4,7 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useSession, signOut } from 'next-auth/react'
 import { useState, useEffect, useRef } from 'react'
-import { Home, Building2, HelpCircle, Star, Users, LogIn, LogOut, User, Menu, X, Search, ChevronDown, Shield, Bookmark, Calculator, IndianRupee, FileText, TrendingUp } from 'lucide-react'
+import { Home, Building2, HelpCircle, Star, Users, LogIn, LogOut, User, Menu, X, Search, ChevronDown, Shield, Bookmark, Calculator, IndianRupee, FileText, TrendingUp, Newspaper } from 'lucide-react'
 import { METRO_CITIES, TIER1_CITIES, TIER2_CITIES } from '@/lib/constants/cities'
 import { cn } from '@/lib/utils/cn'
 
@@ -41,16 +41,12 @@ export function Header() {
 
           {/* Desktop Nav */}
           <nav aria-label="primary" className="hidden lg:flex items-center gap-1">
-            <Link href="/" className="hidden 2xl:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors">
-              <Home className="h-4 w-4" /> Home
-            </Link>
-
             {/* Cities Dropdown */}
             <div className="relative" onMouseLeave={() => setCitiesOpen(false)}>
               <button
                 onMouseEnter={() => setCitiesOpen(true)}
                 onClick={() => setCitiesOpen(!citiesOpen)}
-                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors"
+                className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-neutral-600 whitespace-nowrap hover:bg-neutral-100 hover:text-neutral-900 transition-colors"
               >
                 <Building2 className="h-4 w-4" /> Cities <ChevronDown className="h-3.5 w-3.5" />
               </button>
@@ -107,7 +103,7 @@ export function Header() {
               <button
                 onMouseEnter={() => setToolsOpen(true)}
                 onClick={() => setToolsOpen(!toolsOpen)}
-                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors"
+                className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-neutral-600 whitespace-nowrap hover:bg-neutral-100 hover:text-neutral-900 transition-colors"
               >
                 <Calculator className="h-4 w-4" /> Tools <ChevronDown className="h-3.5 w-3.5" />
               </button>
@@ -143,17 +139,17 @@ export function Header() {
               )}
             </div>
 
-            <Link href="/community" className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors">
+            <Link href="/community" className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-neutral-600 whitespace-nowrap hover:bg-neutral-100 hover:text-neutral-900 transition-colors">
               <Users className="h-4 w-4" /> Community
             </Link>
-            <Link href="/search" aria-label="Search" className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors">
-              <Search className="h-4 w-4" /> <span className="hidden 2xl:inline">Search</span>
+            <Link href="/news" className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-neutral-600 whitespace-nowrap hover:bg-neutral-100 hover:text-neutral-900 transition-colors">
+              <Newspaper className="h-4 w-4" /> News
             </Link>
-            <Link href="/developers" className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors">
+            <Link href="/search" aria-label="Search" className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-neutral-600 whitespace-nowrap hover:bg-neutral-100 hover:text-neutral-900 transition-colors">
+              <Search className="h-4 w-4" />
+            </Link>
+            <Link href="/developers" className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-neutral-600 whitespace-nowrap hover:bg-neutral-100 hover:text-neutral-900 transition-colors">
               <Building2 className="h-4 w-4" /> Developers
-            </Link>
-            <Link href="/about" className="hidden 2xl:flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors">
-              About
             </Link>
           </nav>
 
@@ -161,10 +157,10 @@ export function Header() {
           <div className="hidden lg:flex items-center gap-2">
             {session ? (
               <>
-                <Link href="/review" className="btn-secondary hidden text-sm px-3.5 xl:inline-flex">
+                <Link href="/review" className="btn-secondary hidden text-sm px-3.5 whitespace-nowrap xl:inline-flex">
                   <Star className="h-4 w-4" /> Review a project
                 </Link>
-                <Link href="/community/ask" className="btn-primary text-sm px-3.5">
+                <Link href="/community/ask" className="btn-primary text-sm px-3.5 whitespace-nowrap">
                   <HelpCircle className="h-4 w-4" /> <span className="xl:hidden">Ask</span><span className="hidden xl:inline">Ask the community</span>
                 </Link>
                 <div className="relative" ref={userMenuRef}>
@@ -175,9 +171,6 @@ export function Header() {
                     <div className="h-7 w-7 rounded-full bg-saffron-100 flex items-center justify-center text-saffron-700 text-xs font-bold">
                       {(session.user.username ?? session.user.name)?.charAt(0).toUpperCase()}
                     </div>
-                    <span className="hidden max-w-[100px] truncate 2xl:inline">
-                      {session.user.username ? `@${session.user.username}` : session.user.name?.split(' ')[0]}
-                    </span>
                     <ChevronDown className={`h-3.5 w-3.5 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {userMenuOpen && (
@@ -236,6 +229,9 @@ export function Header() {
             </Link>
             <Link href="/community" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100">
               <Users className="h-4 w-4" /> Community
+            </Link>
+            <Link href="/news" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100">
+              <Newspaper className="h-4 w-4" /> Real estate news
             </Link>
             <Link href="/search" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100">
               <Search className="h-4 w-4" /> Search

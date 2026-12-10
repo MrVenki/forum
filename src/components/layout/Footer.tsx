@@ -81,6 +81,7 @@ export function Footer() {
                 { href: '/cities', label: 'Browse All Cities' },
                 { href: '/review', label: 'Review a Project' },
                 { href: '/community', label: 'Community Questions' },
+                { href: '/news', label: 'Real Estate News' },
                 { href: '/search', label: 'Search Properties' },
                 { href: '/developers', label: 'Developer Scores' },
                 { href: '/register', label: 'Create Account' },
