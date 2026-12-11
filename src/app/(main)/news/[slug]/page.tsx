@@ -4,6 +4,9 @@ import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { ArticleView, type ArticleData } from '@/components/news/ArticleView'
+import { NewsEngagement } from '@/components/news/NewsEngagement'
+import { getNewsComments, getNewsReactionCounts } from '@/lib/newsComments'
+import { moderatorEditedIds } from '@/lib/adminEdit'
 import { getLatestNews, getNewsCategory, safeJsonLd } from '@/lib/news'
 import { SITE_CONFIG } from '@/lib/constants/config'
 
@@ -74,6 +77,9 @@ export default async function NewsArticlePage({ params }: Props) {
     more = [...more, ...extra.filter((e) => !more.some((m) => m.id === e.id))].slice(0, 4)
   }
 
+  const [comments, reactionCounts] = await Promise.all([getNewsComments(a.id), getNewsReactionCounts(a.id)])
+  const edited = await moderatorEditedIds('NEWS_COMMENT', comments.map((c) => ({ id: c.id, values: { content: c.content } })))
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
@@ -86,6 +92,7 @@ export default async function NewsArticlePage({ params }: Props) {
     dateModified: a.updatedAt.toISOString(),
     articleSection: getNewsCategory(a.category).label,
     inLanguage: 'en-IN',
+    commentCount: comments.length,
     ...(a.city ? { contentLocation: { '@type': 'Place', name: a.city.name } } : {}),
     author: [{ '@type': 'Person', name: a.authorName, url: `${SITE_CONFIG.url}/about` }],
     publisher: {
@@ -102,7 +109,13 @@ export default async function NewsArticlePage({ params }: Props) {
       <div className="mx-auto max-w-3xl">
         <Breadcrumbs items={[{ label: 'News', href: '/news' }, { label: a.title.length > 48 ? `${a.title.slice(0, 45).trimEnd()}…` : a.title }]} />
       </div>
-      <ArticleView article={a} more={more} />
+      <ArticleView
+        article={a}
+        more={more}
+        shareUrl={url}
+        commentCount={comments.length}
+        engagement={<NewsEngagement articleId={a.id} initialComments={comments} initialCounts={reactionCounts} editedIds={[...edited]} />}
+      />
     </div>
   )
 }

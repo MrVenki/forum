@@ -14,3 +14,13 @@ export type NewsCategory = (typeof NEWS_CATEGORIES)[number]['slug']
 export function getNewsCategory(slug: string) {
   return NEWS_CATEGORIES.find((c) => c.slug === slug) ?? NEWS_CATEGORIES[1]
 }
+
+/** Reactions readers can leave on an article. Keys are stored, so never rename one. */
+export const NEWS_REACTIONS = [
+  { key: 'useful', emoji: '👍', label: 'Useful' },
+  { key: 'insightful', emoji: '💡', label: 'Insightful' },
+  { key: 'surprising', emoji: '😮', label: 'Surprising' },
+  { key: 'worrying', emoji: '😟', label: 'Worrying' },
+] as const
+
+export type NewsReactionKey = (typeof NEWS_REACTIONS)[number]['key']

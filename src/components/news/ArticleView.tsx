@@ -1,8 +1,10 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import Image from 'next/image'
 import { Clock, MapPin, MessageSquare } from 'lucide-react'
 import { NewsBody, NewsCategoryChip, NewsRow } from '@/components/news/NewsBits'
 import { AdminEditLink } from '@/components/admin/AdminEditLink'
+import { NewsShareBar } from '@/components/news/NewsShareBar'
 import { newsSerif } from '@/lib/newsFont'
 import { formatNewsDate, parseSources, readingMinutes, type NewsListItem } from '@/lib/news'
 
@@ -27,7 +29,17 @@ export function wasUpdated(a: { publishedAt: Date | null; updatedAt: Date }) {
   return Boolean(a.publishedAt && a.updatedAt.getTime() - a.publishedAt.getTime() > 10 * 60 * 1000)
 }
 
-export function ArticleView({ article, more = [] }: { article: ArticleData; more?: NewsListItem[] }) {
+/**
+ * The article as readers see it. `shareUrl` turns on the share buttons, and `engagement`
+ * (reactions and comments) goes under the sources; the admin preview passes neither.
+ */
+export function ArticleView({ article, more = [], shareUrl, engagement, commentCount = 0 }: {
+  article: ArticleData
+  more?: NewsListItem[]
+  shareUrl?: string
+  engagement?: ReactNode
+  commentCount?: number
+}) {
   const sources = parseSources(article.sources)
   const published = article.publishedAt
   return (
@@ -62,7 +74,13 @@ export function ArticleView({ article, more = [] }: { article: ArticleData; more
             </span>
           )}
           <span className="inline-flex items-center gap-1 text-neutral-500"><Clock className="h-3.5 w-3.5" /> {readingMinutes(article.body)} min read</span>
+          {engagement && (
+            <a href="#comments" className="inline-flex items-center gap-1 text-neutral-500 hover:text-saffron-600">
+              <MessageSquare className="h-3.5 w-3.5" /> {commentCount === 0 ? 'Comment' : `${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}`}
+            </a>
+          )}
         </div>
+        {shareUrl && <NewsShareBar url={shareUrl} title={article.title} compact className="mt-3" />}
 
         {article.imageUrl && (
           <figure className="mt-5">
@@ -88,6 +106,14 @@ export function ArticleView({ article, more = [] }: { article: ArticleData; more
               ))}
             </ul>
           </section>
+        )}
+
+        {engagement}
+        {shareUrl && (
+          <div className="mt-6 rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
+            <p className="mb-2 text-sm text-neutral-600">Know someone buying a home? Send them this story.</p>
+            <NewsShareBar url={shareUrl} title={article.title} />
+          </div>
         )}
 
         <section className="mt-6 rounded-xl border border-teal/20 bg-teal-light/60 p-4 sm:p-5">

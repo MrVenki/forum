@@ -8,6 +8,7 @@ export const revalidate = 0
 export default async function AdminNewsPage() {
   let rows: { id: string; slug: string; title: string; category: string; authorName: string; isPublished: boolean; publishedAt: Date | null; updatedAt: Date }[] = []
   let error = ''
+  const openReports = await prisma.communityReport.count({ where: { targetType: 'NEWS_COMMENT', isResolved: false } }).catch(() => 0)
   try {
     rows = await prisma.newsArticle.findMany({
       orderBy: [{ updatedAt: 'desc' }],
@@ -30,7 +31,10 @@ export default async function AdminNewsPage() {
           </p>
           {error && <p className="mt-2 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         </div>
-        <Link href="/admin/news/new" className="btn-primary"><Plus className="h-4 w-4" /> Write an article</Link>
+        <div className="flex gap-2">
+          <Link href="/admin/news/comments" className="btn-secondary">Comments{openReports > 0 ? ` (${openReports} reported)` : ''}</Link>
+          <Link href="/admin/news/new" className="btn-primary"><Plus className="h-4 w-4" /> Write an article</Link>
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white">

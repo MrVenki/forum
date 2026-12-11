@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { Fragment, type ReactNode } from 'react'
-import { MapPin } from 'lucide-react'
+import { MapPin, MessageSquare } from 'lucide-react'
 import { formatNewsDay, getNewsCategory, type NewsListItem } from '@/lib/news'
 
 export function NewsCategoryChip({ slug, link = false }: { slug: string; link?: boolean }) {
@@ -26,6 +26,9 @@ export function NewsRow({ item, headingLevel = 'h2' }: { item: NewsListItem; hea
         <p className="mt-1 line-clamp-2 text-sm text-neutral-600">{item.summary}</p>
         <p className="mt-2 text-xs text-neutral-500">
           {item.authorName} · <time dateTime={item.publishedAt.toISOString()}>{formatNewsDay(item.publishedAt)}</time>
+          {item.commentCount > 0 && (
+            <span className="ml-2 inline-flex items-center gap-1 align-middle"><MessageSquare className="h-3 w-3" /> {item.commentCount}</span>
+          )}
         </p>
       </div>
       {item.imageUrl && (

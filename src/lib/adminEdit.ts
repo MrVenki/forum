@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
-export type EditTarget = 'TOPIC' | 'RATING' | 'RATING_REPLY' | 'COMMENT' | 'COMMUNITY_POST' | 'COMMUNITY_REPLY' | 'QUESTION' | 'ANSWER' | 'SITE_UPDATE'
+export type EditTarget = 'TOPIC' | 'RATING' | 'RATING_REPLY' | 'COMMENT' | 'COMMUNITY_POST' | 'COMMUNITY_REPLY' | 'QUESTION' | 'ANSWER' | 'SITE_UPDATE' | 'NEWS_COMMENT'
 
 export interface AdminUser {
   id: string
@@ -33,6 +33,7 @@ export const WORDING_FIELDS: Partial<Record<EditTarget, string[]>> = {
   COMMENT: ['content'],
   COMMUNITY_POST: ['title', 'body'],
   COMMUNITY_REPLY: ['content'],
+  NEWS_COMMENT: ['content'],
 }
 
 /**

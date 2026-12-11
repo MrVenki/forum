@@ -14,6 +14,7 @@ const TYPE_LABEL: Record<string, string> = {
   QUESTION: 'Q&A question',
   ANSWER: 'Q&A answer',
   SITE_UPDATE: 'Site update',
+  NEWS_COMMENT: 'News comment',
 }
 
 const FIELD_LABEL: Record<string, string> = {

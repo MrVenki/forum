@@ -19,11 +19,13 @@ export interface NewsListItem {
   authorName: string
   publishedAt: Date
   city: { name: string; slug: string } | null
+  commentCount: number
 }
 
 const listSelect = {
   id: true, slug: true, title: true, summary: true, category: true, imageUrl: true, imageAlt: true,
   authorName: true, publishedAt: true, city: { select: { name: true, slug: true } },
+  _count: { select: { comments: { where: { isDeleted: false, isHidden: false } } } },
 } as const
 
 /** Published articles, newest first. Returns [] if the news table does not exist yet. */
@@ -42,7 +44,7 @@ export async function getLatestNews(opts: { take: number; skip?: number; categor
       skip: opts.skip ?? 0,
       select: listSelect,
     })
-    return rows.map((r) => ({ ...r, publishedAt: r.publishedAt! }))
+    return rows.map(({ _count, ...r }) => ({ ...r, publishedAt: r.publishedAt!, commentCount: _count.comments }))
   } catch (err) {
     console.error('[news] list failed:', err)
     return []

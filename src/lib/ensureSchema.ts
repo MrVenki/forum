@@ -211,17 +211,62 @@ const NEWS_STATEMENTS = [
   fk('news_articles', 'news_articles_cityId_fkey', 'cityId', 'cities', 'SET NULL'),
   fk('news_articles', 'news_articles_authorId_fkey', 'authorId', 'users', 'RESTRICT'),
   `ALTER TABLE "public"."news_articles" ENABLE ROW LEVEL SECURITY`,
+  // Comments, comment likes and reactions (added 2026-12-11)
+  `CREATE TABLE IF NOT EXISTS "public"."news_comments" (
+    "id" TEXT NOT NULL,
+    "articleId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "parentId" TEXT,
+    "content" TEXT NOT NULL,
+    "helpfulCount" INTEGER NOT NULL DEFAULT 0,
+    "isHidden" BOOLEAN NOT NULL DEFAULT false,
+    "isDeleted" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "news_comments_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE TABLE IF NOT EXISTS "public"."news_comment_likes" (
+    "id" TEXT NOT NULL,
+    "commentId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "news_comment_likes_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE TABLE IF NOT EXISTS "public"."news_reactions" (
+    "id" TEXT NOT NULL,
+    "articleId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "reaction" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "news_reactions_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "news_comments_articleId_createdAt_idx" ON "public"."news_comments"("articleId", "createdAt")`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "news_comment_likes_commentId_userId_key" ON "public"."news_comment_likes"("commentId", "userId")`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "news_reactions_articleId_userId_key" ON "public"."news_reactions"("articleId", "userId")`,
+  `CREATE INDEX IF NOT EXISTS "news_reactions_articleId_idx" ON "public"."news_reactions"("articleId")`,
+  fk('news_comments', 'news_comments_articleId_fkey', 'articleId', 'news_articles', 'CASCADE'),
+  fk('news_comments', 'news_comments_userId_fkey', 'userId', 'users', 'RESTRICT'),
+  fk('news_comment_likes', 'news_comment_likes_commentId_fkey', 'commentId', 'news_comments', 'CASCADE'),
+  fk('news_comment_likes', 'news_comment_likes_userId_fkey', 'userId', 'users', 'CASCADE'),
+  fk('news_reactions', 'news_reactions_articleId_fkey', 'articleId', 'news_articles', 'CASCADE'),
+  fk('news_reactions', 'news_reactions_userId_fkey', 'userId', 'users', 'CASCADE'),
+  `ALTER TABLE "public"."news_comments" ENABLE ROW LEVEL SECURITY`,
+  `ALTER TABLE "public"."news_comment_likes" ENABLE ROW LEVEL SECURITY`,
+  `ALTER TABLE "public"."news_reactions" ENABLE ROW LEVEL SECURITY`,
 ]
 
 /** Creates the news table if it is missing. Safe to run on every start. */
 export async function ensureNewsSchema(): Promise<void> {
   if (await newsTableExists()) return
   for (const sql of NEWS_STATEMENTS) await prisma.$executeRawUnsafe(sql)
-  console.log('[ensureSchema] created news table')
+  console.log('[ensureSchema] created news tables')
 }
 
 export async function newsTableExists(): Promise<boolean> {
-  const rows = await prisma.$queryRaw<{ exists: boolean }[]>`SELECT to_regclass('public.news_articles') IS NOT NULL AS "exists"`
+  const rows = await prisma.$queryRaw<{ exists: boolean }[]>`SELECT (
+    to_regclass('public.news_articles') IS NOT NULL AND to_regclass('public.news_comments') IS NOT NULL AND
+    to_regclass('public.news_comment_likes') IS NOT NULL AND to_regclass('public.news_reactions') IS NOT NULL
+  ) AS "exists"`
   return rows[0]?.exists === true
 }
 
