@@ -55,7 +55,7 @@ export function ArticleView({ article, more = [], shareUrl, engagement, commentC
           <AdminEditLink href={`/admin/news/${article.id}`} />
         </div>
         <h1 className="mt-3 font-heading text-[26px] font-bold leading-tight text-navy-500 sm:text-4xl">{article.title}</h1>
-        <p className="mt-4 rounded-r-lg border-l-4 border-saffron-500 bg-saffron-50 py-3 pl-4 pr-3 text-[17px] font-medium leading-relaxed text-navy-500 sm:text-lg">{article.summary}</p>
+        <p className="mt-3 border-l-[3px] border-saffron-500 pl-3 text-[16px] leading-relaxed text-neutral-700 sm:pl-4 sm:text-[17px]">{article.summary}</p>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-neutral-200 py-3 text-sm text-neutral-600">
           <span>
