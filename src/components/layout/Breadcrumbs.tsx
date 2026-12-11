@@ -30,19 +30,19 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <nav aria-label="breadcrumb">
-        <ol className="flex items-center gap-1 text-sm text-neutral-500 flex-wrap">
+        <ol className="flex min-w-0 items-center gap-1 overflow-hidden text-sm text-neutral-500">
           {all.map((item, i) => (
-            <li key={i} className="flex items-center gap-1">
+            <li key={i} className={`flex items-center gap-1 ${i === all.length - 1 ? 'min-w-0' : 'max-w-[50%] shrink-0'}`}>
               {i > 0 && <ChevronRight className="h-3.5 w-3.5 text-neutral-300 shrink-0" />}
               {item.href && i < all.length - 1 ? (
-                <Link href={item.href} className="hover:text-saffron-500 transition-colors flex items-center gap-1">
+                <Link href={item.href} title={i === 0 ? undefined : item.label} className="hover:text-saffron-500 transition-colors flex min-w-0 items-center gap-1">
                   {i === 0 && <Home className="h-3.5 w-3.5" />}
-                  {i === 0 ? <span className="sr-only">Home</span> : item.label}
+                  {i === 0 ? <span className="sr-only">Home</span> : <span className="truncate">{item.label}</span>}
                 </Link>
               ) : (
-                <span className="font-medium text-neutral-700 flex items-center gap-1">
+                <span title={i === 0 ? undefined : item.label} className="font-medium text-neutral-700 flex min-w-0 items-center gap-1">
                   {i === 0 && <Home className="h-3.5 w-3.5" />}
-                  {i === 0 ? <span className="sr-only">Home</span> : item.label}
+                  {i === 0 ? <span className="sr-only">Home</span> : <span className="truncate">{item.label}</span>}
                 </span>
               )}
             </li>
