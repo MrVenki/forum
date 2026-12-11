@@ -71,21 +71,29 @@ function inline(text: string): ReactNode[] {
 export function NewsBody({ body }: { body: string }) {
   const blocks = body.replace(/\r\n/g, '\n').split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean)
   return (
-    <div className="space-y-4 text-[17px] leading-relaxed text-neutral-800">
+    <div className="space-y-5 font-news text-[18px] leading-[1.7] text-neutral-900 sm:text-[19px]">
       {blocks.map((block, i) => {
-        if (block.startsWith('## ')) return <h2 key={i} className="pt-2 font-heading text-xl font-bold text-navy-500">{block.slice(3).trim()}</h2>
-        if (block.startsWith('### ')) return <h3 key={i} className="pt-1 font-heading text-lg font-bold text-navy-500">{block.slice(4).trim()}</h3>
+        if (block.startsWith('## ')) return <h2 key={i} className="pt-3 font-heading text-[21px] font-bold leading-snug text-navy-500 sm:text-2xl">{block.slice(3).trim()}</h2>
+        if (block.startsWith('### ')) return <h3 key={i} className="pt-2 font-heading text-lg font-bold leading-snug text-navy-500">{block.slice(4).trim()}</h3>
         const lines = block.split('\n').map((l) => l.trim())
         if (lines.every((l) => /^[-*] /.test(l))) {
-          return <ul key={i} className="list-disc space-y-1.5 pl-6">{lines.map((l, j) => <li key={j}>{inline(l.slice(2))}</li>)}</ul>
+          return <ul key={i} className="list-disc space-y-2 pl-6 marker:text-saffron-500">{lines.map((l, j) => <li key={j}>{inline(l.slice(2))}</li>)}</ul>
         }
         if (lines.every((l) => /^\d+[.)] /.test(l))) {
-          return <ol key={i} className="list-decimal space-y-1.5 pl-6">{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\d+[.)] /, ''))}</li>)}</ol>
+          return <ol key={i} className="list-decimal space-y-2 pl-6 marker:font-sans marker:font-semibold marker:text-saffron-600">{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\d+[.)] /, ''))}</li>)}</ol>
         }
         if (lines.every((l) => l.startsWith('>'))) {
           return <blockquote key={i} className="border-l-4 border-saffron-300 bg-saffron-50/50 py-2 pl-4 pr-2 italic text-neutral-700">{lines.map((l, j) => <Fragment key={j}>{j > 0 && <br />}{inline(l.replace(/^>\s?/, ''))}</Fragment>)}</blockquote>
         }
-        return <p key={i}>{lines.map((l, j) => <Fragment key={j}>{j > 0 && <br />}{inline(l)}</Fragment>)}</p>
+        // A newspaper dateline ("CHENNAI:") at the very start is set in bold small caps, as print papers do.
+        const dateline = i === 0 ? /^([A-Z][A-Z .'-]{1,30}):\s+/.exec(lines[0]) : null
+        if (dateline) lines[0] = lines[0].slice(dateline[0].length)
+        return (
+          <p key={i}>
+            {dateline && <span className="mr-1.5 font-sans text-[0.8em] font-bold uppercase tracking-wide text-navy-500">{dateline[1]}:</span>}
+            {lines.map((l, j) => <Fragment key={j}>{j > 0 && <br />}{inline(l)}</Fragment>)}
+          </p>
+        )
       })}
     </div>
   )

@@ -46,6 +46,7 @@ module.exports = {
         heading:     ['var(--font-plus-jakarta)', 'sans-serif'],
         body:        ['var(--font-inter)',         'sans-serif'],
         devanagari:  ['var(--font-tiro-devanagari)', 'serif'],
+        news:        ['var(--font-news-serif)', 'Georgia', 'serif'],
       },
       borderRadius: {
         lg: 'var(--radius)',

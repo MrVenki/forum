@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { Clock, MapPin, MessageSquare } from 'lucide-react'
 import { NewsBody, NewsCategoryChip, NewsRow } from '@/components/news/NewsBits'
 import { AdminEditLink } from '@/components/admin/AdminEditLink'
+import { newsSerif } from '@/lib/newsFont'
 import { formatNewsDate, parseSources, readingMinutes, type NewsListItem } from '@/lib/news'
 
 export interface ArticleData {
@@ -31,7 +32,7 @@ export function ArticleView({ article, more = [] }: { article: ArticleData; more
   const published = article.publishedAt
   return (
     <>
-      <article className="mx-auto mt-4 max-w-3xl">
+      <article className={`${newsSerif.variable} mx-auto mt-4 max-w-3xl`}>
         <div className="flex flex-wrap items-center gap-2">
           <NewsCategoryChip slug={article.category} link />
           {article.city && (
