@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import Image from 'next/image'
-import { Clock, MapPin, MessageSquare } from 'lucide-react'
+import { MapPin, MessageSquare } from 'lucide-react'
 import { NewsBody, NewsCategoryChip, NewsRow } from '@/components/news/NewsBits'
 import { AdminEditLink } from '@/components/admin/AdminEditLink'
 import { NewsShareBar } from '@/components/news/NewsShareBar'
 import { newsSerif } from '@/lib/newsFont'
-import { formatNewsDate, parseSources, readingMinutes, type NewsListItem } from '@/lib/news'
+import { formatNewsDay, parseSources, type NewsListItem } from '@/lib/news'
 
 export interface ArticleData {
   id: string
@@ -61,19 +61,17 @@ export function ArticleView({ article, more = [], shareUrl, engagement, commentC
           <span>
             By <Link href="/about" rel="author" className="font-semibold text-navy-500 hover:text-saffron-600">{article.authorName}</Link>
           </span>
-          {published ? (
+          {!published ? (
+            <span className="font-semibold text-amber-700">Draft, not published</span>
+          ) : wasUpdated(article) ? (
             <span>
-              Published <time dateTime={published.toISOString()}>{formatNewsDate(published)}</time>
+              Updated <time dateTime={article.updatedAt.toISOString()}>{formatNewsDay(article.updatedAt)}</time>
             </span>
           ) : (
-            <span className="font-semibold text-amber-700">Draft, not published</span>
-          )}
-          {wasUpdated(article) && (
             <span>
-              Updated <time dateTime={article.updatedAt.toISOString()}>{formatNewsDate(article.updatedAt)}</time>
+              Published <time dateTime={published.toISOString()}>{formatNewsDay(published)}</time>
             </span>
           )}
-          <span className="inline-flex items-center gap-1 text-neutral-500"><Clock className="h-3.5 w-3.5" /> {readingMinutes(article.body)} min read</span>
           {engagement && (
             <a href="#comments" className="inline-flex items-center gap-1 text-neutral-500 hover:text-saffron-600">
               <MessageSquare className="h-3.5 w-3.5" /> {commentCount === 0 ? 'Comment' : `${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}`}
