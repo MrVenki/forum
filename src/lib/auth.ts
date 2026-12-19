@@ -8,6 +8,13 @@ import { isEmailVerificationEnabled } from './features'
 import { verifyTurnstile } from './turnstile'
 import { makeUniqueUsername } from './utils/username'
 import { consumeOtp } from './otp'
+import { checkRateLimit } from './rateLimit'
+import { isPublishedPassword } from './utils/password'
+
+// How often a signed-in session re-reads the user's role and active flag from the
+// database, so a removed moderator or a deactivated account loses access within minutes
+// instead of keeping it until the 30-day session expires.
+const ROLE_RECHECK_MS = 5 * 60 * 1000
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma) as NextAuthOptions['adapter'],
@@ -38,6 +45,14 @@ export const authOptions: NextAuthOptions = {
         // Bot protection
         const humanVerified = await verifyTurnstile(credentials.cfToken)
         if (!humanVerified) throw new Error('BotDetected')
+
+        // Slow down password guessing against one account (10 tries per 15 minutes).
+        if (!checkRateLimit(`login:${credentials.email.trim().toLowerCase()}`, 10, 15 * 60 * 1000)) {
+          throw new Error('TooManyAttempts')
+        }
+
+        // These passwords are printed in the public seed scripts, so they never unlock an account.
+        if (isPublishedPassword(credentials.password)) return null
 
         const user = await prisma.user.findUnique({
           where: { email: credentials.email },
@@ -123,6 +138,22 @@ export const authOptions: NextAuthOptions = {
         // Google users always have emailVerified set; credentials users may not
         const u = user as { emailVerified?: Date | boolean | null }
         token.emailVerified = u.emailVerified != null && u.emailVerified !== false
+        token.roleCheckedAt = Date.now()
+      }
+      // Keep the role in the session in step with the database. A deactivated or deleted
+      // account is treated as an ordinary user, so it can never reach admin pages or APIs.
+      const checkedAt = typeof token.roleCheckedAt === 'number' ? token.roleCheckedAt : 0
+      if (!user && token.id && Date.now() - checkedAt > ROLE_RECHECK_MS) {
+        try {
+          const dbUser = await prisma.user.findUnique({
+            where: { id: token.id as string },
+            select: { role: true, isActive: true },
+          })
+          token.role = dbUser && dbUser.isActive ? dbUser.role : 'USER'
+          token.roleCheckedAt = Date.now()
+        } catch {
+          // Database briefly unreachable: keep the current role and try again next request.
+        }
       }
       // Re-fetch on session update (e.g. after OTP verification or username change)
       if (trigger === 'update') {

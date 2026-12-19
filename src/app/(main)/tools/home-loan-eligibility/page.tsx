@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { TrendingUp } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants/config'
 import { loanFromEmi, inLakhs, salaryLabel } from '@/lib/loanMath'
+import { safeJsonLd } from '@/lib/utils/jsonLd'
 
 // Assumptions behind every figure on this page (they match the calculator's defaults)
 const FOIR = 0.5
@@ -85,7 +86,7 @@ const jsonLd = {
 export default function EligibilityPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
 
       <div className="container-forum py-8 max-w-4xl">
         <Breadcrumbs items={[{ label: 'Tools', href: '/tools' }, { label: 'Home Loan Eligibility' }]} />

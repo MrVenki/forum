@@ -3,6 +3,7 @@ import { EmiCalculator } from '@/components/tools/EmiCalculator'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { IndianRupee } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants/config'
+import { safeJsonLd } from '@/lib/utils/jsonLd'
 
 export const metadata: Metadata = {
   title: `Home Loan EMI Calculator India ${new Date().getFullYear()}`,
@@ -65,7 +66,7 @@ const jsonLd = {
 export default function EmiCalculatorPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
     <div className="container-forum py-8 max-w-4xl">
       <Breadcrumbs items={[{ label: 'Tools', href: '/tools' }, { label: 'EMI Calculator' }]} />
 

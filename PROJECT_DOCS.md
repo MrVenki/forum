@@ -171,11 +171,9 @@ http://localhost:3000
 
 ### NextAuth Secret
 
-```
-NEXTAUTH_SECRET=india-property-forum-secret-key-change-in-production
-```
+| **Value** | see `.env.local` → `NEXTAUTH_SECRET` (generate with `openssl rand -base64 32`) |
 
-> ⚠️ This should be changed to a strong random string in production.  
+> ⚠️ Never commit the real value. An old placeholder value was once published in this repo, so production must use a different, random secret.  
 > Generate with: `openssl rand -base64 32`
 
 ### NEXTAUTH_URL

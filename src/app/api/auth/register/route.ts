@@ -7,6 +7,7 @@ import { isEmailVerificationEnabled, getEmailVerificationConfig } from '@/lib/fe
 import { sendOtpEmail } from '@/lib/email'
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 import { verifyTurnstile } from '@/lib/turnstile'
+import { isPublishedPassword } from '@/lib/utils/password'
 
 // crypto.randomInt is a CSPRNG — never use Math.random() for security tokens
 function generateOtp(): string {
@@ -38,6 +39,9 @@ export async function POST(req: NextRequest) {
     }
 
     const { name, username, email, password } = parsed.data
+    if (isPublishedPassword(password)) {
+      return NextResponse.json({ error: 'That password is too common. Please choose another.' }, { status: 400 })
+    }
 
     const [existingEmail, existingUsername] = await Promise.all([
       prisma.user.findUnique({ where: { email } }),

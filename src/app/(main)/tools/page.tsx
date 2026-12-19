@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { IndianRupee, Calculator, TrendingUp, Home, FileText, BarChart3, ArrowRight, CheckCircle, Building, Shield } from 'lucide-react'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { SITE_CONFIG } from '@/lib/constants/config'
+import { safeJsonLd } from '@/lib/utils/jsonLd'
 
 export const metadata: Metadata = {
   title: `Free Property & Home Loan Calculators India ${new Date().getFullYear()}`,
@@ -158,7 +159,7 @@ const faqJsonLd = {
 export default function ToolsPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, faqJsonLd]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd([jsonLd, faqJsonLd]) }} />
 
       <div className="container-forum py-8 max-w-5xl">
         <Breadcrumbs items={[{ label: 'Tools' }]} />

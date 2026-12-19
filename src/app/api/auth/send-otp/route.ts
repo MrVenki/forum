@@ -3,6 +3,7 @@ import { randomInt } from 'crypto'
 import { prisma } from '@/lib/prisma'
 import { sendOtpEmail } from '@/lib/email'
 import { getEmailVerificationConfig } from '@/lib/features'
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 
 // crypto.randomInt is a CSPRNG — never use Math.random() for security tokens
 function generateOtp(): string {
@@ -10,9 +11,14 @@ function generateOtp(): string {
 }
 
 export async function POST(req: NextRequest) {
+  // Without this, one visitor could make the site email thousands of addresses.
+  if (!checkRateLimit(`send-otp:${getClientIp(req)}`, 10, 60 * 60 * 1000)) {
+    return NextResponse.json({ error: 'Too many requests. Please wait before requesting another code.' }, { status: 429 })
+  }
+
   try {
     const { email } = await req.json()
-    if (!email || typeof email !== 'string') {
+    if (!email || typeof email !== 'string' || email.length > 254) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 })
     }
 
@@ -32,7 +38,10 @@ export async function POST(req: NextRequest) {
 
     // Check if user already verified
     const user = await prisma.user.findUnique({ where: { email }, select: { emailVerified: true } })
-    if (user?.emailVerified) {
+    // No account with this email: send nothing, but answer the same way so the
+    // endpoint cannot be used to spam strangers or to test which emails are registered.
+    if (!user) return NextResponse.json({ success: true })
+    if (user.emailVerified) {
       return NextResponse.json({ error: 'Email is already verified.' }, { status: 409 })
     }
 

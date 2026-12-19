@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { cloudinary } from '@/lib/cloudinary'
 import { UPLOAD } from '@/lib/constants/config'
+import { checkRateLimit } from '@/lib/rateLimit'
 
 // Burned into every uploaded photo by Cloudinary as it is stored (an incoming
 // transformation): the photo is first capped at 1600px, then the site name is
@@ -13,6 +14,10 @@ const WATERMARK_TRANSFORMATION =
 export async function POST(_req: NextRequest) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  // Each signature lets the browser store one photo on the site's Cloudinary account.
+  if (!checkRateLimit(`upload:${session.user.id}`, 40, 60 * 60 * 1000)) {
+    return NextResponse.json({ error: 'Too many uploads. Please try again later.' }, { status: 429 })
+  }
 
   const timestamp = Math.round(new Date().getTime() / 1000)
 

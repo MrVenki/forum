@@ -21,5 +21,6 @@ declare module 'next-auth/jwt' {
     role: string
     username: string | null
     emailVerified: boolean
+    roleCheckedAt?: number
   }
 }

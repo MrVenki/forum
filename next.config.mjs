@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   eslint: { ignoreDuringBuilds: true },
+  // Don't advertise the framework in an X-Powered-By header.
+  poweredByHeader: false,
 
   experimental: {
     // Tells Next.js to only bundle the specific icons/components imported,
@@ -9,16 +11,8 @@ const nextConfig = {
     optimizePackageImports: [
       'lucide-react',
       '@radix-ui/react-avatar',
-      '@radix-ui/react-dialog',
-      '@radix-ui/react-dropdown-menu',
-      '@radix-ui/react-label',
-      '@radix-ui/react-scroll-area',
       '@radix-ui/react-select',
-      '@radix-ui/react-separator',
       '@radix-ui/react-slot',
-      '@radix-ui/react-toast',
-      '@radix-ui/react-tooltip',
-      'date-fns',
     ],
   },
   images: {

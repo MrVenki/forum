@@ -3,6 +3,7 @@ import { RentVsBuyCalculator } from '@/components/tools/RentVsBuyCalculator'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { Home } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants/config'
+import { safeJsonLd } from '@/lib/utils/jsonLd'
 
 export const metadata: Metadata = {
   title: `Rent vs Buy Calculator India ${new Date().getFullYear()} — Is Buying Worth It?`,
@@ -50,7 +51,7 @@ const jsonLd = {
 export default function RentVsBuyPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
 
       <div className="container-forum py-8 max-w-4xl">
         <Breadcrumbs items={[{ label: 'Tools', href: '/tools' }, { label: 'Rent vs Buy' }]} />

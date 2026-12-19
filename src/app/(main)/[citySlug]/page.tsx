@@ -16,6 +16,7 @@ import { PostRow } from '@/components/community/PostBits'
 import type { TopicWithRelations } from '@/types'
 import { getCityAreas } from '@/lib/areaPrices'
 import { TOWN_INDEX_MIN_TOPICS } from '@/lib/places'
+import { safeJsonLd } from '@/lib/utils/jsonLd'
 
 export const revalidate = 3600
 
@@ -143,7 +144,7 @@ export default async function CityPage(props: Props) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListSchema) }} />
 
       <div className="bg-gradient-to-br from-navy-500 to-navy-700 text-white">
         <div className="container-forum py-10">

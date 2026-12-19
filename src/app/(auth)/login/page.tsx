@@ -37,6 +37,8 @@ export default function LoginPage() {
       router.push(`/verify-email?email=${encodeURIComponent(data.email)}`)
     } else if (res?.error === 'BotDetected') {
       setError('Security check failed. Please try again.')
+    } else if (res?.error === 'TooManyAttempts') {
+      setError('Too many sign-in attempts. Please wait 15 minutes and try again.')
     } else if (res?.error) {
       setError('Invalid email or password. Please try again.')
     } else {

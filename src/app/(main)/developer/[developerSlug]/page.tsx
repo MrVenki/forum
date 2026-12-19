@@ -9,6 +9,7 @@ import { TopicCard } from '@/components/topic/TopicCard'
 import { PossessionTracker } from '@/components/developer/PossessionTracker'
 import { Building2, MapPin, Calendar, Star, MessageSquare, Home } from 'lucide-react'
 import type { TopicWithRelations } from '@/types'
+import { safeJsonLd } from '@/lib/utils/jsonLd'
 
 export const revalidate = 3600
 
@@ -116,7 +117,7 @@ export default async function DeveloperPage(props: Props) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(profileSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(profileSchema) }} />
 
     <div className="container-forum py-8">
       <Breadcrumbs items={[

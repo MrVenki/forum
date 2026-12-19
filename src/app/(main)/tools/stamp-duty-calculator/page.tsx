@@ -3,6 +3,7 @@ import { StampDutyCalculator } from '@/components/tools/StampDutyCalculator'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { FileText } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/constants/config'
+import { safeJsonLd } from '@/lib/utils/jsonLd'
 
 export const metadata: Metadata = {
   title: `Stamp Duty Calculator India ${new Date().getFullYear()} — All States`,
@@ -50,7 +51,7 @@ const jsonLd = {
 export default function StampDutyPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
 
       <div className="container-forum py-8 max-w-4xl">
         <Breadcrumbs items={[{ label: 'Tools', href: '/tools' }, { label: 'Stamp Duty Calculator' }]} />

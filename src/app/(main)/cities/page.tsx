@@ -6,6 +6,7 @@ import { METRO_CITIES, TIER1_CITIES, TIER2_CITIES } from '@/lib/constants/cities
 import { Badge } from '@/components/ui/badge'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { MapPin, Building2, MessageSquare } from 'lucide-react'
+import { safeJsonLd } from '@/lib/utils/jsonLd'
 
 export const revalidate = 3600
 
@@ -46,7 +47,7 @@ export default async function CitiesPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
 
       <div className="bg-gradient-to-br from-navy-500 to-navy-700 text-white">
         <div className="container-forum py-10">
