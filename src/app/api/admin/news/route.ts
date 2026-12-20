@@ -6,6 +6,7 @@ import { uniqueNewsSlug } from '@/lib/news'
 import { parseNewsInput } from '@/lib/newsInput'
 import { pingIndexNow } from '@/lib/indexnow'
 import { SITE_CONFIG } from '@/lib/constants/config'
+import { onArticlePublished } from '@/lib/instagram/posts'
 
 /** Creates a news article (draft or published). Admins and moderators only. */
 export async function POST(req: NextRequest) {
@@ -27,6 +28,7 @@ export async function POST(req: NextRequest) {
   if (article.isPublished) {
     revalidatePath('/news')
     await pingIndexNow([`${SITE_CONFIG.url}/news/${article.slug}`])
+    await onArticlePublished(article.id)
   }
   return NextResponse.json(article)
 }

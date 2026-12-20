@@ -6,6 +6,7 @@ import { uniqueNewsSlug } from '@/lib/news'
 import { parseNewsInput } from '@/lib/newsInput'
 import { pingIndexNow } from '@/lib/indexnow'
 import { SITE_CONFIG } from '@/lib/constants/config'
+import { onArticlePublished } from '@/lib/instagram/posts'
 
 type Ctx = { params: Promise<{ id: string }> }
 
@@ -37,6 +38,8 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   revalidatePath(`/news/${existing.slug}`)
   if (slug !== existing.slug) revalidatePath(`/news/${slug}`)
   if (article.isPublished) await pingIndexNow([`${SITE_CONFIG.url}/news/${article.slug}`])
+  // Only the first publish goes to Instagram; later edits never post again
+  if (article.isPublished && !existing.publishedAt) await onArticlePublished(article.id)
   return NextResponse.json(article)
 }
 
