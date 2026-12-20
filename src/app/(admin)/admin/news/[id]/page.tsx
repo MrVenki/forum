@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import { NewsEditor } from '@/components/admin/NewsEditor'
+import { InstagramPanel } from '@/components/admin/InstagramPanel'
 
 export const revalidate = 0
 
@@ -36,6 +37,7 @@ export default async function EditNewsArticlePage({ params, searchParams }: { pa
           wasPublished: Boolean(a.publishedAt),
         }}
       />
+      <InstagramPanel articleId={a.id} />
     </div>
   )
 }

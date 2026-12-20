@@ -280,3 +280,35 @@ export async function reviewRepliesTableExists(): Promise<boolean> {
   const rows = await prisma.$queryRaw<{ exists: boolean }[]>`SELECT to_regclass('public.rating_replies') IS NOT NULL AS "exists"`
   return rows[0]?.exists === true
 }
+
+/**
+ * Instagram posts (Dec 2026): one row per news article that goes to Instagram. The row holds the
+ * editor's slide text (NULL = built from the article), the queue state and the published post.
+ */
+const INSTAGRAM_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS "public"."instagram_posts" (
+    "articleId" TEXT NOT NULL,
+    "deck" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'draft',
+    "scheduledFor" TIMESTAMP(3),
+    "attempts" INTEGER NOT NULL DEFAULT 0,
+    "mediaId" TEXT,
+    "permalink" TEXT,
+    "error" TEXT,
+    "postedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "instagram_posts_pkey" PRIMARY KEY ("articleId")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "instagram_posts_status_scheduledFor_idx" ON "public"."instagram_posts"("status", "scheduledFor")`,
+  fk('instagram_posts', 'instagram_posts_articleId_fkey', 'articleId', 'news_articles', 'CASCADE'),
+  `ALTER TABLE "public"."instagram_posts" ENABLE ROW LEVEL SECURITY`,
+]
+
+/** Creates the Instagram posts table if it is missing. Safe to run on every start (after the news tables). */
+export async function ensureInstagramSchema(): Promise<void> {
+  const rows = await prisma.$queryRaw<{ exists: boolean }[]>`SELECT to_regclass('public.instagram_posts') IS NOT NULL AS "exists"`
+  if (rows[0]?.exists === true) return
+  for (const sql of INSTAGRAM_STATEMENTS) await prisma.$executeRawUnsafe(sql)
+  console.log('[ensureSchema] created instagram_posts')
+}

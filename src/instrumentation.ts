@@ -30,6 +30,15 @@ export async function register() {
     console.error('[ensureSchema] news table failed:', err)
   }
   try {
+    const { ensureInstagramSchema } = await import('@/lib/ensureSchema')
+    await ensureInstagramSchema()
+    const { startInstagramWorker } = await import('@/lib/instagram/posts')
+    startInstagramWorker()
+  } catch (err) {
+    // Never block start-up; articles still publish, they just are not posted to Instagram
+    console.error('[instagram] setup failed:', err)
+  }
+  try {
     const { ensureCityTiers } = await import('@/lib/ensureSchema')
     await ensureCityTiers()
     const { seedTier2Cities } = await import('@/lib/tier2Seed')
