@@ -13,9 +13,10 @@ export function Pagination({ page, totalPages, basePath, preserveParams }: Pagin
   if (totalPages <= 1) return null
 
   const makeHref = (p: number) => {
-    const entries = Object.entries({ ...preserveParams, page: String(p) }).filter(([, v]) => v !== '')
+    // Page 1 is the plain address, so it isn't linked under two URLs
+    const entries = Object.entries({ ...preserveParams, page: p > 1 ? String(p) : '' }).filter(([, v]) => v !== '')
     const qs = new URLSearchParams(entries).toString()
-    return `${basePath}?${qs}`
+    return qs ? `${basePath}?${qs}` : basePath
   }
 
   const pages: (number | '...')[] = []

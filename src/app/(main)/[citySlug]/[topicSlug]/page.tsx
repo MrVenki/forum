@@ -45,6 +45,7 @@ function safeJsonLd(data: unknown): string {
 import { ShareButton } from '@/components/topic/ShareButton'
 import { AdminEditLink } from '@/components/admin/AdminEditLink'
 import { moderatorEditedIds } from '@/lib/adminEdit'
+import { getRelatedTopics } from '@/lib/relatedTopics'
 import { mainListingFor } from '@/lib/duplicateTopics'
 
 export const revalidate = 60
@@ -195,12 +196,7 @@ export default async function TopicPage(props: Props) {
         },
       },
     }) as Promise<CommentWithRelations[]>,
-    prisma.topic.findMany({
-      where: { cityId: topic.cityId, isPublished: true, id: { not: topic.id } },
-      orderBy: { avgRating: 'desc' },
-      take: 4,
-      select: { id: true, propertyName: true, slug: true, avgRating: true, ratingCount: true },
-    }),
+    getRelatedTopics(topic.id, topic.city),
     prisma.topicSubscription.count({ where: { topicId: topic.id } }),
     prisma.statusVote.count({ where: { topicId: topic.id } }),
     mainListingFor(`/${topic.city.slug}/${topic.slug}`),

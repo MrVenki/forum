@@ -2,15 +2,16 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
-import { SITE_CONFIG, PROPERTY_TYPES, PAGINATION } from '@/lib/constants/config'
+import { SITE_CONFIG, PAGINATION } from '@/lib/constants/config'
 import { INDIAN_CITIES } from '@/lib/constants/cities'
 import { TopicCard } from '@/components/topic/TopicCard'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { Pagination } from '@/components/shared/Pagination'
 import { EmptyState } from '@/components/shared/EmptyState'
+import { CityFilters } from '@/components/city/CityFilters'
 import { CityPropertySearch } from '@/components/city/CityPropertySearch'
 import { Badge } from '@/components/ui/badge'
-import { MapPin, TrendingUp, MessageSquare, Clock, HelpCircle, Star, ArrowRight } from 'lucide-react'
+import { MapPin, HelpCircle, Star, ArrowRight } from 'lucide-react'
 import { getLatestPosts } from '@/lib/community'
 import { PostRow } from '@/components/community/PostBits'
 import type { TopicWithRelations } from '@/types'
@@ -136,12 +137,6 @@ export default async function CityPage(props: Props) {
   }
 
 
-  const SORT_OPTIONS = [
-    { value: 'latest', label: 'Latest', icon: Clock },
-    { value: 'top-rated', label: 'Top Rated', icon: TrendingUp },
-    { value: 'most-discussed', label: 'Most Discussed', icon: MessageSquare },
-  ]
-
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListSchema) }} />
@@ -195,44 +190,7 @@ export default async function CityPage(props: Props) {
           />
         )}
 
-        {/* Filters */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-6">
-          {/* Sort */}
-          <div className="flex items-center gap-1 bg-neutral-100 rounded-lg p-1">
-            {SORT_OPTIONS.map((opt) => {
-              const Icon = opt.icon
-              const active = sort === opt.value
-              return (
-                <Link
-                  key={opt.value}
-                  href={`/${city.slug}?sort=${opt.value}${type ? `&type=${type}` : ''}`}
-                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-all ${active ? 'bg-white text-saffron-600 shadow-sm' : 'text-neutral-500 hover:text-neutral-700'}`}
-                >
-                  <Icon className="h-3.5 w-3.5" />{opt.label}
-                </Link>
-              )
-            })}
-          </div>
-
-          {/* Property type filter */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <Link
-              href={`/${city.slug}?sort=${sort}`}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${!type ? 'bg-saffron-500 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'}`}
-            >
-              All Types
-            </Link>
-            {PROPERTY_TYPES.map((pt) => (
-              <Link
-                key={pt.value}
-                href={`/${city.slug}?sort=${sort}&type=${pt.value}`}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${type === pt.value ? 'bg-saffron-500 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'}`}
-              >
-                {pt.label}
-              </Link>
-            ))}
-          </div>
-        </div>
+        <CityFilters citySlug={city.slug} sort={sort} type={type} />
 
         {topics.length === 0 ? (
           <EmptyState
@@ -251,7 +209,7 @@ export default async function CityPage(props: Props) {
                 />
               ))}
             </div>
-            <Pagination page={page} totalPages={totalPages} basePath={`/${city.slug}`} preserveParams={{ sort, ...(type ? { type } : {}) }} />
+            <Pagination page={page} totalPages={totalPages} basePath={`/${city.slug}`} preserveParams={{ ...(sort !== 'latest' ? { sort } : {}), ...(type ? { type } : {}) }} />
           </>
         )}
 
