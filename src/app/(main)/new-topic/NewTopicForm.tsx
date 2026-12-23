@@ -108,7 +108,7 @@ export default function NewTopicForm() {
 
   if (status === 'loading') return null
   if (!session) {
-    router.push('/login')
+    router.push('/login?callbackUrl=/new-topic')
     return null
   }
 

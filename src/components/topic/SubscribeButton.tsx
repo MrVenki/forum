@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { Bell, BellOff, Users } from 'lucide-react'
+import { loginHref } from '@/lib/loginReturn'
 import { cn } from '@/lib/utils/cn'
 
 interface Props {
@@ -30,7 +31,7 @@ export function SubscribeButton({ topicId, initialSubscribed = false, initialCou
   }, [topicId, session])
 
   async function toggle() {
-    if (!session) { router.push('/login'); return }
+    if (!session) { router.push(loginHref()); return }
     setLoading(true)
     try {
       const method = subscribed ? 'DELETE' : 'POST'

@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { StarRating } from './StarRating'
+import { SignInDialog, consumeReplyMarker, replyCallbackUrl } from '@/components/auth/SignInDialog'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
@@ -35,8 +35,14 @@ const DIMENSIONS = [
 
 type DimKey = (typeof DIMENSIONS)[number]['key']
 
+/** The project page wraps this form in `#rate`. */
+function scrollToForm() {
+  document.getElementById('rate')?.scrollIntoView()
+}
+
 export function RatingForm({ topicId, existingScore, existingReview, onSuccess }: RatingFormProps) {
-  const { data: session } = useSession()
+  const { data: session, status } = useSession()
+  const [signInOpen, setSignInOpen] = useState(false)
   const [score, setScore] = useState(existingScore || 0)
   const [review, setReview] = useState(existingReview || '')
   const [loading, setLoading] = useState(false)
@@ -83,18 +89,37 @@ export function RatingForm({ topicId, existingScore, existingReview, onSuccess }
       .catch(() => {})
   }, [session, topicId])
 
+  // Back from Google sign-in, which leaves the page: go to the form.
+  useEffect(() => {
+    if (status === 'authenticated' && consumeReplyMarker('rate')) scrollToForm()
+  }, [status])
+
   if (!session) {
     return (
-      <div className="rounded-xl border border-saffron-200 bg-saffron-50 p-5 text-center">
-        <h3 className="font-heading font-bold text-navy-500">Write a review</h3>
-        <p className="mt-1 text-sm text-neutral-600">Visited, booked or living here? Rate it and help other buyers decide.</p>
-        <Link
-          href="/login"
-          className="mt-3 inline-flex items-center justify-center rounded-lg bg-saffron-500 px-4 py-2 text-sm font-semibold text-white hover:bg-saffron-600 transition-colors"
-        >
-          Sign in to write a review
-        </Link>
-      </div>
+      <>
+        <div className="rounded-xl border border-saffron-200 bg-saffron-50 p-5 text-center">
+          <h3 className="font-heading font-bold text-navy-500">Write a review</h3>
+          <p className="mt-1 text-sm text-neutral-600">Visited, booked or living here? Rate it and help other buyers decide.</p>
+          <button
+            type="button"
+            onClick={() => setSignInOpen(true)}
+            className="mt-3 inline-flex min-h-11 items-center justify-center rounded-lg bg-saffron-500 px-4 py-2 text-sm font-semibold text-white hover:bg-saffron-600 transition-colors"
+          >
+            Sign in to write a review
+          </button>
+        </div>
+        <SignInDialog
+          open={signInOpen}
+          onClose={() => setSignInOpen(false)}
+          onSignedIn={() => {
+            setSignInOpen(false)
+            scrollToForm()
+          }}
+          callbackUrl={signInOpen ? replyCallbackUrl('rate', 'rate') : '/'}
+          title="Sign in to write a review"
+          subtitle="It takes a few seconds. You will come straight back to the review form."
+        />
+      </>
     )
   }
 

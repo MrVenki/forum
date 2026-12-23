@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { TrendingUp, Plus, X, Info } from 'lucide-react'
 import { FlairBadge } from './FlairBadge'
+import { keepPlace } from '@/lib/loginReturn'
 import { TurnstileWidget } from '@/components/shared/TurnstileWidget'
 
 interface PriceLogEntry {
@@ -248,7 +249,7 @@ export function PriceHistoryWidget({ topicId, priceMin, priceMax }: Props) {
           {session ? (
             <p className="text-xs text-neutral-400 mt-1">Know the going rate? Log it to help future buyers.</p>
           ) : (
-            <p className="text-xs text-neutral-400 mt-1"><a href="/login" className="underline hover:text-saffron-600">Sign in</a> to log a price entry.</p>
+            <p className="text-xs text-neutral-400 mt-1"><a href="/login" onClick={keepPlace} className="underline hover:text-saffron-600">Sign in</a> to log a price entry.</p>
           )}
         </div>
       ) : (

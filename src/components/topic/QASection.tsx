@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { HelpCircle, CheckCircle2, ChevronDown, ChevronUp, Send, MessageSquare } from 'lucide-react'
 import { FlairBadge } from './FlairBadge'
+import { keepPlace } from '@/lib/loginReturn'
 import { TurnstileWidget } from '@/components/shared/TurnstileWidget'
 
 interface Answer {
@@ -219,7 +220,7 @@ function QuestionCard({
       {error && <p className="text-xs text-red-600">{error}</p>}
       {!session && (
         <p className="text-xs text-neutral-400 pt-1 border-t border-neutral-100">
-          <a href="/login" className="underline hover:text-saffron-600">Sign in</a> to answer this question.
+          <a href="/login" onClick={keepPlace} className="underline hover:text-saffron-600">Sign in</a> to answer this question.
         </p>
       )}
     </div>
@@ -347,7 +348,7 @@ export function QASection({ topicId }: Props) {
             <p className="text-xs text-neutral-400 mt-1">Have a question about this property? Ask away.</p>
           ) : (
             <p className="text-xs text-neutral-400 mt-1">
-              <a href="/login" className="underline hover:text-saffron-600">Sign in</a> to ask a question.
+              <a href="/login" onClick={keepPlace} className="underline hover:text-saffron-600">Sign in</a> to ask a question.
             </p>
           )}
         </div>

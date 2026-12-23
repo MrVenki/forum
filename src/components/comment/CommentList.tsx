@@ -8,6 +8,7 @@ import { CommentForm } from './CommentForm'
 import { GuestCommentBox } from './GuestCommentBox'
 import { Skeleton } from '@/components/ui/skeleton'
 import { MessageSquare } from 'lucide-react'
+import { keepPlace } from '@/lib/loginReturn'
 import type { CommentWithRelations } from '@/types'
 
 interface CommentListProps {
@@ -74,7 +75,7 @@ export function CommentList({ topicId, topicOwnerId, prompt, initialComments }: 
           />
           <p className="text-xs text-neutral-500 text-center">
             Already have an account?{' '}
-            <Link href="/login" className="font-semibold text-saffron-500 hover:text-saffron-600">Sign in</Link>
+            <Link href="/login" onClick={keepPlace} className="font-semibold text-saffron-500 hover:text-saffron-600">Sign in</Link>
           </p>
         </div>
       )}

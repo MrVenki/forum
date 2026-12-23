@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { BarChart2, Plus, X, Check } from 'lucide-react'
+import { keepPlace } from '@/lib/loginReturn'
 
 interface PollData {
   id: string
@@ -217,7 +218,7 @@ export function PollWidget({ topicId, topicOwnerId }: Props) {
         </div>
         {!session && (
           <p className="text-xs text-neutral-400">
-            <a href="/login" className="underline hover:text-saffron-600">Sign in</a> to vote
+            <a href="/login" onClick={keepPlace} className="underline hover:text-saffron-600">Sign in</a> to vote
           </p>
         )}
         {hasVoted && (

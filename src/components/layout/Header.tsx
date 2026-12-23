@@ -6,6 +6,7 @@ import { useSession, signOut } from 'next-auth/react'
 import { useState, useEffect, useRef } from 'react'
 import { Home, Building2, HelpCircle, Star, Users, LogIn, LogOut, User, Menu, X, Search, ChevronDown, Shield, Bookmark, Calculator, IndianRupee, FileText, TrendingUp, Newspaper } from 'lucide-react'
 import { METRO_CITIES, TIER1_CITIES, TIER2_CITIES } from '@/lib/constants/cities'
+import { keepPlace } from '@/lib/loginReturn'
 import { cn } from '@/lib/utils/cn'
 
 export function Header() {
@@ -196,7 +197,7 @@ export function Header() {
               </>
             ) : (
               <>
-                <Link href="/login" className="btn-secondary text-sm">
+                <Link href="/login" onClick={keepPlace} className="btn-secondary text-sm">
                   <LogIn className="h-4 w-4" /> Sign In
                 </Link>
                 <Link href="/register" className="btn-primary text-sm">
@@ -277,7 +278,7 @@ export function Header() {
                 </>
               ) : (
                 <div className="flex gap-2">
-                  <Link href="/login" onClick={() => setMobileOpen(false)} className="btn-secondary flex-1 justify-center">Sign In</Link>
+                  <Link href="/login" onClick={keepPlace} className="btn-secondary flex-1 justify-center">Sign In</Link>
                   <Link href="/register" onClick={() => setMobileOpen(false)} className="btn-primary flex-1 justify-center">Register</Link>
                 </div>
               )}

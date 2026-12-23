@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -17,7 +16,6 @@ export function EmailCodeSignIn({
   /** When set, called after a successful sign-in instead of navigating to callbackUrl. */
   onSignedIn?: () => void | Promise<void>
 }) {
-  const router = useRouter()
   const [step, setStep] = useState<'email' | 'code'>('email')
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
@@ -70,8 +68,8 @@ export function EmailCodeSignIn({
       await onSignedIn()
       return
     }
-    router.push(callbackUrl)
-    router.refresh()
+    // Full page load: the router may still hold the signed-out redirect for this page.
+    window.location.assign(callbackUrl)
   }
 
   if (step === 'code') {

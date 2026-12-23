@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { Bookmark } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { loginHref } from '@/lib/loginReturn'
 import { cn } from '@/lib/utils/cn'
 
 interface Props {
@@ -26,7 +27,7 @@ export function BookmarkButton({ topicId, size = 'md', className }: Props) {
   }, [topicId, session])
 
   async function toggle() {
-    if (!session) { router.push('/login'); return }
+    if (!session) { router.push(loginHref()); return }
     setLoading(true)
     const prev = bookmarked
     setBookmarked(!bookmarked)

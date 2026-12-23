@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { CheckCircle2, Clock, AlertTriangle, XCircle, ChevronDown, ChevronUp } from 'lucide-react'
+import { keepPlace } from '@/lib/loginReturn'
 
 type Status = 'ON_TRACK' | 'DELAYED' | 'STALLED' | 'POSSESSION_DONE'
 
@@ -145,7 +146,7 @@ export function ConstructionStatus({ topicId, initialStatus, initialExpected, in
           </div>
           {!session && (
             <p className="text-xs text-neutral-400 pt-1">
-              <a href="/login" className="underline hover:text-saffron-600">Sign in</a> to vote
+              <a href="/login" onClick={keepPlace} className="underline hover:text-saffron-600">Sign in</a> to vote
             </p>
           )}
         </div>

@@ -13,10 +13,12 @@ import { Label } from '@/components/ui/label'
 import { LogIn, Eye, EyeOff } from 'lucide-react'
 import { TurnstileWidget } from '@/components/shared/TurnstileWidget'
 import { EmailCodeSignIn } from '@/components/auth/EmailCodeSignIn'
+import { safeReturnPath } from '@/lib/loginReturn'
 
 export default function LoginPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const target = safeReturnPath(searchParams.get('callbackUrl'))
   const isVerified = searchParams.get('verified') === '1'
   const [showPass, setShowPass] = useState(false)
   const [error, setError] = useState('')
@@ -42,8 +44,8 @@ export default function LoginPage() {
     } else if (res?.error) {
       setError('Invalid email or password. Please try again.')
     } else {
-      router.push('/')
-      router.refresh()
+      // Full page load: the router may still hold the signed-out redirect for this page.
+      window.location.assign(target)
     }
   }
 
@@ -69,7 +71,7 @@ export default function LoginPage() {
 
         <button
           type="button"
-          onClick={() => signIn('google', { callbackUrl: '/' })}
+          onClick={() => signIn('google', { callbackUrl: target })}
           className="mb-6 flex w-full items-center justify-center gap-3 rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 shadow-sm transition hover:bg-neutral-50 active:scale-[0.98]"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
@@ -91,7 +93,7 @@ export default function LoginPage() {
         </div>
 
         {mode === 'code' ? (
-          <EmailCodeSignIn />
+          <EmailCodeSignIn callbackUrl={target} />
         ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1.5">
