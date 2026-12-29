@@ -30,6 +30,13 @@ export async function register() {
     console.error('[ensureSchema] news table failed:', err)
   }
   try {
+    const { ensureReelSchema } = await import('@/lib/ensureSchema')
+    await ensureReelSchema()
+  } catch (err) {
+    // Never block start-up; news carousels still post, only Reels and view figures wait
+    console.error('[ensureSchema] reel tables failed:', err)
+  }
+  try {
     const { ensureInstagramSchema } = await import('@/lib/ensureSchema')
     await ensureInstagramSchema()
     const { startInstagramWorker } = await import('@/lib/instagram/posts')

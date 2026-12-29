@@ -117,9 +117,9 @@ export function slideUrl(articleId: string, n: number, version: Date | number): 
   return `${SITE_CONFIG.url}/api/instagram/slide/${encodeURIComponent(articleId)}/${n}?v=${v}`
 }
 
-class GraphError extends Error {}
+export class GraphError extends Error {}
 
-async function graph(method: 'GET' | 'POST', path: string, params: Record<string, string>): Promise<Record<string, unknown>> {
+export async function graph(method: 'GET' | 'POST', path: string, params: Record<string, string>): Promise<Record<string, unknown>> {
   const body = new URLSearchParams({ ...params, access_token: process.env.INSTAGRAM_ACCESS_TOKEN ?? '' })
   const res = method === 'GET'
     ? await fetch(`${GRAPH}${path}?${body}`, { cache: 'no-store' })
@@ -134,6 +134,26 @@ async function graph(method: 'GET' | 'POST', path: string, params: Record<string
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+/** Waits until Instagram has prepared a container, then publishes it. `checks` are 5 seconds apart. */
+export async function publishContainer(container: string, checks: number): Promise<{ mediaId: string; permalink: string | null; reachedPublish: boolean }> {
+  const ig = process.env.INSTAGRAM_USER_ID!
+  for (let i = 0; i < checks; i++) {
+    const s = String((await graph('GET', container, { fields: 'status_code' })).status_code ?? '')
+    if (s === 'FINISHED') break
+    if (s === 'ERROR' || s === 'EXPIRED') throw new GraphError(`Instagram could not prepare the post (${s})`)
+    await sleep(5000)
+  }
+  // From here a failure may still have posted, so it is never retried automatically
+  let mediaId: string
+  try {
+    mediaId = String((await graph('POST', `${ig}/media_publish`, { creation_id: container })).id)
+  } catch (err) {
+    throw Object.assign(err instanceof Error ? err : new Error(String(err)), { reachedPublish: true })
+  }
+  const permalink = await graph('GET', mediaId, { fields: 'permalink' }).then((r) => (r.permalink ? String(r.permalink) : null)).catch(() => null)
+  return { mediaId, permalink, reachedPublish: true }
+}
+
 /** Uploads the slides and publishes the carousel. Returns the Instagram post. */
 async function publishDeck(articleId: string, deck: Deck, version: number): Promise<{ mediaId: string; permalink: string | null; reachedPublish: boolean }> {
   const ig = process.env.INSTAGRAM_USER_ID!
@@ -143,21 +163,7 @@ async function publishDeck(articleId: string, deck: Deck, version: number): Prom
     children.push(String(r.id))
   }
   const carousel = String((await graph('POST', `${ig}/media`, { media_type: 'CAROUSEL', children: children.join(','), caption: deck.caption })).id)
-  for (let i = 0; i < 36; i++) {
-    const s = String((await graph('GET', carousel, { fields: 'status_code' })).status_code ?? '')
-    if (s === 'FINISHED') break
-    if (s === 'ERROR' || s === 'EXPIRED') throw new GraphError(`Instagram could not prepare the post (${s})`)
-    await sleep(5000)
-  }
-  // From here a failure may still have posted, so it is never retried automatically
-  let mediaId: string
-  try {
-    mediaId = String((await graph('POST', `${ig}/media_publish`, { creation_id: carousel })).id)
-  } catch (err) {
-    throw Object.assign(err instanceof Error ? err : new Error(String(err)), { reachedPublish: true })
-  }
-  const permalink = await graph('GET', mediaId, { fields: 'permalink' }).then((r) => (r.permalink ? String(r.permalink) : null)).catch(() => null)
-  return { mediaId, permalink, reachedPublish: true }
+  return publishContainer(carousel, 36)
 }
 
 /** Posts one claimed row. */
@@ -214,6 +220,9 @@ export function startInstagramWorker(): void {
     busy = true
     try {
       await runDueInstagramPosts()
+      const reels = await import('@/lib/instagram/reels')
+      await reels.runDueReels()
+      await reels.refreshStats()
     } catch (err) {
       console.error('[instagram] worker tick failed:', err)
     } finally {

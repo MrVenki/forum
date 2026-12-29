@@ -312,3 +312,51 @@ export async function ensureInstagramSchema(): Promise<void> {
   for (const sql of INSTAGRAM_STATEMENTS) await prisma.$executeRawUnsafe(sql)
   console.log('[ensureSchema] created instagram_posts')
 }
+
+/**
+ * Reels (Dec 2026): finished videos queued for Instagram, and the view figures of everything posted.
+ * Stats are keyed by Instagram media id, so they cover both the news carousels and the Reels.
+ */
+const REEL_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS "public"."instagram_reels" (
+    "id" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "caption" TEXT NOT NULL,
+    "videoUrl" TEXT NOT NULL,
+    "coverMs" INTEGER NOT NULL DEFAULT 0,
+    "aiGenerated" BOOLEAN NOT NULL DEFAULT TRUE,
+    "status" TEXT NOT NULL DEFAULT 'draft',
+    "scheduledFor" TIMESTAMP(3),
+    "attempts" INTEGER NOT NULL DEFAULT 0,
+    "mediaId" TEXT,
+    "permalink" TEXT,
+    "error" TEXT,
+    "postedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "instagram_reels_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "instagram_reels_status_scheduledFor_idx" ON "public"."instagram_reels"("status", "scheduledFor")`,
+  `ALTER TABLE "public"."instagram_reels" ENABLE ROW LEVEL SECURITY`,
+  `CREATE TABLE IF NOT EXISTS "public"."instagram_stats" (
+    "mediaId" TEXT NOT NULL,
+    "views" INTEGER,
+    "reach" INTEGER,
+    "shares" INTEGER,
+    "saved" INTEGER,
+    "likes" INTEGER,
+    "comments" INTEGER,
+    "error" TEXT,
+    "fetchedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "instagram_stats_pkey" PRIMARY KEY ("mediaId")
+  )`,
+  `ALTER TABLE "public"."instagram_stats" ENABLE ROW LEVEL SECURITY`,
+]
+
+/** Creates the Reels and stats tables if they are missing. Safe to run on every start. */
+export async function ensureReelSchema(): Promise<void> {
+  const rows = await prisma.$queryRaw<{ exists: boolean }[]>`SELECT to_regclass('public.instagram_reels') IS NOT NULL AND to_regclass('public.instagram_stats') IS NOT NULL AS "exists"`
+  if (rows[0]?.exists === true) return
+  for (const sql of REEL_STATEMENTS) await prisma.$executeRawUnsafe(sql)
+  console.log('[ensureSchema] created instagram_reels and instagram_stats')
+}
