@@ -10,7 +10,7 @@ import {
 } from '@/lib/stampDuty'
 
 export const metadata: Metadata = {
-  title: `Stamp Duty Calculator India ${new Date().getFullYear()} — All States`,
+  title: `Stamp Duty Calculator India ${new Date().getFullYear()} — ${STATE_COUNT} States`,
   description: `Work out stamp duty and registration charges for a flat in ${STATE_COUNT} states, including Maharashtra, Karnataka, Delhi and UP. Rates checked on ${CHECKED_ON}, with sources.`,
   alternates: { canonical: `${SITE_CONFIG.url}/tools/stamp-duty-calculator` },
   openGraph: {

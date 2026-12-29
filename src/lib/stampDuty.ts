@@ -256,7 +256,7 @@ export const STATE_RULES: Record<StateKey, StateRule> = {
     sources: [
       { label: 'CAG audit report (stamp duty)', url: 'https://www.cag.gov.in/uploads/download_audit_report/2019/Chapter_4_Stamp_Duty_of_Report_No_4_of_2019_Revenue_Sector_Government_of_Haryana.pdf', official: true },
       { label: 'CAG audit report (registration fee)', url: 'https://cag.gov.in/uploads/download_audit_report/2019/8%20CHAPTER_IV-060509af8007592.84799775.pdf', official: true },
-      { label: 'ClearTax (joint rate)', url: 'https://cleartax.in/s/stamp-duty-and-registration-charges-in-haryana', official: false },
+      { label: 'Housing.com (joint rate)', url: 'https://housing.com/news/haryana-stamp-duty-and-registration-charges', official: false },
     ],
   },
   WB: {

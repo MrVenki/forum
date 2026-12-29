@@ -25,8 +25,12 @@ function formatShort(n: number) {
   return formatRupees(n)
 }
 
-/** Whole rupees only: drops commas and signs, and anything after a decimal point. */
-const toDigits = (text: string) => text.split('.')[0].replace(/\D/g, '').slice(0, MAX_DIGITS)
+/** Drops commas and signs. Keeps paise as typed, so "7500000.50" cannot turn into 75 crore. */
+function cleanAmount(text: string) {
+  const [whole, ...rest] = text.replace(/[^\d.]/g, '').split('.')
+  const paise = rest.length > 0 ? `.${rest.join('').slice(0, 2)}` : ''
+  return whole.slice(0, MAX_DIGITS) + paise
+}
 
 function ChoiceButtons<T extends string>({ label, options, value, onChange, className }: {
   label: string
@@ -76,7 +80,7 @@ function AmountField({ text, value, onChange }: {
         inputMode="numeric"
         autoComplete="off"
         value={text}
-        onChange={e => onChange(toDigits(e.target.value))}
+        onChange={e => onChange(cleanAmount(e.target.value))}
         aria-describedby="stamp-value-hint"
         className="w-full min-h-11 rounded-lg border border-neutral-200 px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-saffron-400 bg-white"
       />
@@ -103,7 +107,7 @@ export function StampDutyCalculator() {
   // Kept as text so the field can be empty while the user is typing.
   const [valueText, setValueText] = useState('5000000')
 
-  const value = Number(valueText)
+  const value = Math.floor(Number(valueText) || 0) // whole rupees
   const state = STATE_RULES[stateKey]
   const choices = state.status === 'ok' ? state.choices : []
   const activeChoice = choices.find(c => c.id === choice) ?? choices[0]
