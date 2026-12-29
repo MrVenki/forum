@@ -223,6 +223,7 @@ export function startInstagramWorker(): void {
       const reels = await import('@/lib/instagram/reels')
       await reels.runDueReels()
       await reels.refreshStats()
+      await reels.recordFollowers()
     } catch (err) {
       console.error('[instagram] worker tick failed:', err)
     } finally {

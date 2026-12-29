@@ -351,12 +351,21 @@ const REEL_STATEMENTS = [
     CONSTRAINT "instagram_stats_pkey" PRIMARY KEY ("mediaId")
   )`,
   `ALTER TABLE "public"."instagram_stats" ENABLE ROW LEVEL SECURITY`,
+  `CREATE TABLE IF NOT EXISTS "public"."instagram_followers" (
+    "day" DATE NOT NULL,
+    "followers" INTEGER,
+    "error" TEXT,
+    "fetchedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "instagram_followers_pkey" PRIMARY KEY ("day")
+  )`,
+  `ALTER TABLE "public"."instagram_followers" ENABLE ROW LEVEL SECURITY`,
 ]
 
 /** Creates the Reels and stats tables if they are missing. Safe to run on every start. */
 export async function ensureReelSchema(): Promise<void> {
-  const rows = await prisma.$queryRaw<{ exists: boolean }[]>`SELECT to_regclass('public.instagram_reels') IS NOT NULL AND to_regclass('public.instagram_stats') IS NOT NULL AS "exists"`
+  const rows = await prisma.$queryRaw<{ exists: boolean }[]>`SELECT to_regclass('public.instagram_reels') IS NOT NULL AND to_regclass('public.instagram_stats') IS NOT NULL
+    AND to_regclass('public.instagram_followers') IS NOT NULL AS "exists"`
   if (rows[0]?.exists === true) return
   for (const sql of REEL_STATEMENTS) await prisma.$executeRawUnsafe(sql)
-  console.log('[ensureSchema] created instagram_reels and instagram_stats')
+  console.log('[ensureSchema] created the Instagram Reel, stats and follower tables')
 }

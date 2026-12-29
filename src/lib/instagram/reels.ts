@@ -121,3 +121,24 @@ export async function refreshStats(): Promise<void> {
       "likes" = COALESCE(EXCLUDED."likes", "instagram_stats"."likes"), "comments" = COALESCE(EXCLUDED."comments", "instagram_stats"."comments"),
       "error" = EXCLUDED."error", "fetchedAt" = NOW()`
 }
+
+/** Notes the account's follower count once a day (Indian time), so growth can be compared over time. */
+export async function recordFollowers(): Promise<void> {
+  if (!instagramConfigured()) return
+  // A failed read is tried again after 6 hours
+  const fresh = await prisma.$queryRaw<{ day: Date }[]>`SELECT "day" FROM "public"."instagram_followers"
+    WHERE "day" = (NOW() AT TIME ZONE 'Asia/Kolkata')::date AND ("followers" IS NOT NULL OR "fetchedAt" > NOW() - INTERVAL '6 hours')`
+  if (fresh.length) return
+  let followers: number | null = null
+  let error: string | null = null
+  try {
+    const json = await graph('GET', `${process.env.INSTAGRAM_USER_ID}`, { fields: 'followers_count' })
+    if (typeof json.followers_count === 'number') followers = json.followers_count
+    else error = 'No follower count in the reply'
+  } catch (err) {
+    error = (err instanceof Error ? err.message : String(err)).slice(0, 500)
+  }
+  await prisma.$executeRaw`INSERT INTO "public"."instagram_followers" ("day", "followers", "error", "fetchedAt")
+    VALUES ((NOW() AT TIME ZONE 'Asia/Kolkata')::date, ${followers}, ${error}, NOW())
+    ON CONFLICT ("day") DO UPDATE SET "followers" = EXCLUDED."followers", "error" = EXCLUDED."error", "fetchedAt" = NOW()`
+}
