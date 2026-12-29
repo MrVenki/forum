@@ -4,6 +4,7 @@ import { IndianRupee, Calculator, TrendingUp, Home, FileText, BarChart3, ArrowRi
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { SITE_CONFIG } from '@/lib/constants/config'
 import { safeJsonLd } from '@/lib/utils/jsonLd'
+import { STATE_COUNT, calculate, formatPercent } from '@/lib/stampDuty'
 
 export const metadata: Metadata = {
   title: `Free Property & Home Loan Calculators India ${new Date().getFullYear()}`,
@@ -37,7 +38,7 @@ const LIVE_TOOLS = [
     border: 'border-saffron-200',
     title: 'Home Loan EMI Calculator',
     description: 'Calculate your monthly EMI instantly. Includes income multiple check, EMI-to-income ratio, and double-burden analysis for under-construction properties.',
-    highlights: ['Income multiple vs RBI guideline', 'EMI-to-income ratio', 'Double burden (EMI + rent) mode', 'SBI / HDFC / ICICI rate ranges'],
+    highlights: ['Price-to-income check', 'EMI-to-income ratio', 'Double burden (EMI + rent) mode', 'SBI / HDFC / ICICI rate ranges'],
     badge: 'Most Used',
   },
   {
@@ -47,8 +48,8 @@ const LIVE_TOOLS = [
     bg: 'bg-teal-50',
     border: 'border-teal-200',
     title: 'Stamp Duty Calculator',
-    description: 'Calculate stamp duty and registration charges for 13 states — Maharashtra, Karnataka, Delhi, UP, Telangana, Tamil Nadu and more. Includes women buyer concessions.',
-    highlights: ['13 states covered', 'Women buyer concessions', 'Transfer duty included', 'True cost of purchase'],
+    description: `Calculate stamp duty and registration charges for ${STATE_COUNT} states, including Maharashtra, Karnataka, Delhi, UP, Telangana and Tamil Nadu. Shows lower rates for women where they apply.`,
+    highlights: [`${STATE_COUNT} states covered`, 'Women buyer concessions', 'Transfer duty included', 'True cost of purchase'],
     badge: null,
   },
   {
@@ -95,9 +96,15 @@ const COMING_SOON = [
     color: 'text-rose-600',
     bg: 'bg-rose-50',
     title: 'Home Loan Tax Benefit Calculator',
-    description: 'Calculate annual tax savings under Section 80C (principal) and Section 24(b) (interest) on your home loan — for both old and new tax regimes.',
+    description: 'Calculate annual tax savings under Section 123, earlier 80C (principal) and Section 24(b) (interest) on your home loan — for both old and new tax regimes.',
   },
 ]
+
+function chargesOnOneCrore(state: 'GJ' | 'TN', buyer: 'man' | 'woman') {
+  const r = calculate({ state, buyer, value: 1_00_00_000 })
+  if (r.status !== 'ok') throw new Error(`No confirmed stamp duty rate for ${state}`)
+  return formatPercent(r.percent)
+}
 
 const FAQS = [
   {
@@ -106,15 +113,15 @@ const FAQS = [
   },
   {
     q: 'What is a good EMI-to-income ratio for a home loan in India?',
-    a: 'RBI and most Indian banks recommend keeping your total EMI obligations below 40–50% of gross monthly income. For just the home loan EMI, financial planners suggest staying under 30% for comfortable repayment. Above 50% is considered high risk.',
+    a: 'Many lenders look for total EMIs below about 40–50% of gross monthly income. Each lender sets its own limit. For just the home loan EMI, financial planners suggest staying under 30% for comfortable repayment. Above 50% is considered high risk.',
   },
   {
     q: 'What is stamp duty on property in India?',
-    a: 'Stamp duty varies by state: Maharashtra charges 5–6%, Karnataka 5%, Delhi 4–6%, Telangana 4–5%, and Tamil Nadu 7%. Registration charges are typically 1% extra. Women buyers get a 1–2% concession in many states.',
+    a: `Stamp duty is a state tax you pay when you buy a property. The rate depends on the state, the value and sometimes the buyer. For a ₹1 crore flat, stamp duty and registration together run from ${chargesOnOneCrore('GJ', 'woman')} (Gujarat, all buyers women) to ${chargesOnOneCrore('TN', 'man')} (Tamil Nadu, resale flat) in the ${STATE_COUNT} states we cover. Some states charge women less.`,
   },
   {
     q: 'What is the income multiple for buying a property in India?',
-    a: 'The income multiple is the property price divided by your annual household income. RBI guidelines suggest 4–5×. Under 4× is comfortable, 4–6× is manageable, 6–9× is stretched, and above 9× is considered financially risky for most Indian families.',
+    a: 'The income multiple is the property price divided by your annual household income. A common rule of thumb is 4–5×. Under 4× is comfortable, 4–6× is manageable, 6–9× is stretched, and above 9× is considered financially risky for most Indian families.',
   },
   {
     q: 'What is the double burden problem for under-construction properties?',
@@ -171,7 +178,7 @@ export default function ToolsPage() {
             <span className="block text-saffron-500">for Indian Home Buyers</span>
           </h1>
           <p className="mt-3 text-lg text-neutral-600 max-w-2xl">
-            Make smarter property decisions with our free calculators — built specifically for Indian market conditions, RBI guidelines, and Indian tax rules.
+            Make smarter property decisions with our free calculators — built specifically for Indian market conditions and tax rules.
           </p>
         </div>
 

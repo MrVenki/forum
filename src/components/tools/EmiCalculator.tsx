@@ -186,7 +186,7 @@ export function EmiCalculator({ prefillPrice, compact = false }: Props) {
                 />
               </div>
               <p className="text-[10px] text-neutral-400 mt-1">
-                RBI guideline: 4–5× · &lt;4× Comfortable · 4–6× Manageable · &gt;9× Stretched
+                Common rule of thumb: 4–5× · &lt;4× Comfortable · 4–6× Manageable · &gt;9× Stretched
               </p>
             </div>
 

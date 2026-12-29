@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: 'Calculate your home loan EMI instantly. Includes affordability check, income multiple, double-burden analysis for under-construction properties, and EMI-to-income ratio.',
   alternates: { canonical: `${SITE_CONFIG.url}/tools/emi-calculator` },
   openGraph: {
-    title: 'Home Loan EMI Calculator India 2025',
+    title: `Home Loan EMI Calculator India ${new Date().getFullYear()}`,
     description: 'Calculate your monthly EMI with affordability check, income multiple, and double-burden analysis for under-construction properties.',
     url: `${SITE_CONFIG.url}/tools/emi-calculator`,
   },
@@ -33,7 +33,7 @@ const jsonLd = {
       name: 'What is the income multiple in home loan affordability?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'The income multiple is the ratio of property price to your annual household income. RBI and financial planners recommend keeping this below 4–5×. A property priced at more than 9× your annual income is considered financially stretched. For example, a ₹1 Cr property on a ₹15L annual income gives an income multiple of 6.7×, which is borderline high.',
+        text: 'The income multiple is the ratio of property price to your annual household income. A common rule of thumb is to keep this below 4–5×. A property priced at more than 9× your annual income is considered financially stretched. For example, a ₹1 Cr property on a ₹15L annual income gives an income multiple of 6.7×, which is borderline high.',
       },
     },
     {
@@ -89,13 +89,13 @@ export default function EmiCalculatorPage() {
         <p>
           Enter the property price, your preferred down payment percentage, the expected home loan
           interest rate, and your loan tenure. The calculator instantly shows your monthly EMI along
-          with two key affordability indicators used by Indian banks and RBI guidelines.
+          with two common affordability checks.
         </p>
 
         <h2 className="font-heading font-bold text-xl text-navy-500">What is the income multiple?</h2>
         <p>
           The income multiple tells you how many years of your annual household income the property
-          costs. RBI and most financial planners recommend keeping this under 4–5×. Properties priced
+          costs. A common rule of thumb is to keep this under 4–5×. Properties priced
           at more than 9× your annual income are considered financially stretched for most families.
         </p>
 

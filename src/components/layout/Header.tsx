@@ -114,7 +114,7 @@ export function Header() {
                   {[
                     { href: '/tools/loan-against-fd', Icon: Shield, label: 'Loan Against FD', desc: 'Net EMI after FD interest offset', bg: 'bg-emerald-100', color: 'text-emerald-600', hover: 'hover:bg-emerald-50' },
                     { href: '/tools/emi-calculator', Icon: IndianRupee, label: 'EMI Calculator', desc: 'EMI, affordability & double-burden', bg: 'bg-saffron-100', color: 'text-saffron-600', hover: 'hover:bg-saffron-50' },
-                    { href: '/tools/stamp-duty-calculator', Icon: FileText, label: 'Stamp Duty Calculator', desc: '13 states — incl. women concessions', bg: 'bg-teal-100', color: 'text-teal-600', hover: 'hover:bg-teal-50' },
+                    { href: '/tools/stamp-duty-calculator', Icon: FileText, label: 'Stamp Duty Calculator', desc: '12 states: stamp duty + registration', bg: 'bg-teal-100', color: 'text-teal-600', hover: 'hover:bg-teal-50' },
                     { href: '/tools/home-loan-eligibility', Icon: TrendingUp, label: 'Loan Eligibility', desc: 'How much loan can you get?', bg: 'bg-blue-100', color: 'text-blue-600', hover: 'hover:bg-blue-50' },
                     { href: '/tools/rent-vs-buy', Icon: Home, label: 'Rent vs Buy', desc: 'True long-term cost comparison', bg: 'bg-purple-100', color: 'text-purple-600', hover: 'hover:bg-purple-50' },
                   ].map(({ href, Icon, label, desc, bg, color, hover }) => (
